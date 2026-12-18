@@ -2,10 +2,13 @@
 
 ## Project purpose and target audience
 
-WanderLust is a responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
+WanderLust is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
+
+The purpose is immediately visible in the page title, navigation and hero: users can find holiday ideas, open destination details and save them for later. The destination cards and matching/filtering tools are relevant to the audience because they reduce decision-making time and present budgets, weather, ratings and attractions in a consistent format.
 
 The page provides:
 
+- separate Home, Destinations and Wishlist pages
 - destination category filtering
 - text search and autocomplete suggestions
 - destination cards with ratings, budgets, weather and attractions
@@ -16,12 +19,68 @@ The page provides:
 
 ## User stories
 
-- As a traveller, I want to browse destinations by category so that I can find a suitable holiday style.
-- As a traveller, I want to search for destinations so that I can quickly find a specific place.
-- As a traveller, I want to view destination details so that I can compare weather, budget and attractions.
-- As a traveller, I want to save destinations to a wishlist so that I can return to my favourites later.
-- As a mobile user, I want the layout to adapt to my screen size so that cards and maps remain usable.
-- As a user without a Google API key, I want an immediately usable map so that the main experience still works.
+The following stories describe user goals, interactions and measurable acceptance criteria.
+
+### US1: Browse destinations by holiday style
+
+**As a traveller,** I want to filter destinations by category so that I can quickly find the holiday style that interests me.
+
+- The All, Beaches, Mountains, Cities, Cultural and Adventure filters are available.
+- Selecting a category displays only matching destinations.
+- The active category is visually identified.
+- The result count updates to match the filtered set.
+- Selecting All restores the complete curated destination set.
+
+### US2: Search for matching places
+
+**As a trip planner,** I want to search by destination name or country so that I can locate a place without manually reading every card.
+
+- Search text is applied through the Explore control.
+- Matching is not case-sensitive.
+- Name, country and category text can contribute to a match.
+- Search and category filters work together.
+- An unmatched search shows an empty-state message and reset action.
+
+### US3: Compare practical destination information
+
+**As a traveller comparing options,** I want to view ratings, budgets, weather and attractions so that I can make a more informed decision.
+
+- Every card shows destination name, country, rating, budget and summary.
+- The Explore action opens the selected destination in a detail modal.
+- The modal shows best time to visit, average weather, budget and attraction highlights.
+- Closing the modal returns the user to the same page and scroll position.
+
+### US4: Save destinations for later
+
+**As a user planning several trips,** I want to save destinations to a wishlist so that I can reopen a personal shortlist after navigating or refreshing.
+
+- The heart action adds or removes the selected destination.
+- The wishlist badge displays the current saved count.
+- Saved destinations appear on the Wishlist page.
+- Remove and clear actions update the page and badge immediately.
+- Wishlist data persists in browser `localStorage` after a refresh.
+
+### US5: Explore destinations on a map
+
+**As a traveller,** I want to see destinations on an interactive map so that I can understand their location and focus on a selected place.
+
+- The Destinations page loads a demo map without a Google API key.
+- Demo mode uses Leaflet and OpenStreetMap.
+- Curated destinations appear as markers.
+- A card's map action focuses and scrolls to the relevant location.
+- A marker or popup provides access to destination details.
+- Google Maps mode does not reset wishlist or filtering state.
+
+### US6: Use the site on any device
+
+**As a mobile visitor,** I want responsive navigation, cards and map behaviour so that I can complete the same tasks without overlap or clipping.
+
+- Desktop navigation presents all three pages and actions clearly.
+- Navigation collapses behind a menu control at mobile widths.
+- Destination cards stack or use a practical mobile grid.
+- Search and category controls remain usable at narrow widths.
+- The map becomes a normal in-page panel instead of remaining sticky.
+- Modals and offcanvas panels remain accessible within narrow viewports.
 
 ## Features
 
@@ -49,40 +108,50 @@ The page provides:
 
 ## UX design
 
+### Design choices
+
+The design uses a focused travel-agency visual identity rather than decorative elements that do not support an action.
+
+- **Typography:** Playfair Display gives headings a clear editorial identity, while Plus Jakarta Sans keeps interface labels and descriptions readable. The type hierarchy prioritises page title, destination name and supporting travel data.
+- **Colour:** Deep teal and navy provide trust and navigation contrast; coral and sunset accents identify primary actions and saved/favourite states. Sand and off-white keep content areas calm and separated.
+- **Hierarchy:** The Home page introduces the purpose and featured destinations, the Destinations page presents search, filtering, cards and the map, and the Wishlist page focuses on saved places.
+- **Spacing:** Bootstrap spacing utilities and consistent card, modal and panel radius values create predictable grouping without excessive ornament.
+- **Navigation:** One shared navigation component provides direct access to Home, Destinations and Wishlist. Duplicate links or actions are avoided where the same destination already has a dedicated page.
+- **Generic content:** Labels and copy describe the actual travel functionality. Decorative text and unrelated AI-generated filler are not used.
+- **Original assets:** Original wireframes and mock-ups must be placed in `docs/wireframes/` and `docs/mockups/` and linked below before the design is described as fully evidenced.
+
 ### Wireframes
 
 Wireframe assets will be stored in [docs/wireframes](docs/wireframes/). The intended page structure is:
 
 ```text
-Navigation
+Shared Navigation
 --------------------------------------------------
-| Brand                         Map Settings | Wishlist |
---------------------------------------------------
-
-Hero Search
---------------------------------------------------
-| Page title and introduction                       |
-| Destination search and explore controls           |
+| Home | Destinations | Wishlist    Map Settings | Wishlist |
 --------------------------------------------------
 
-Category Filters
+Home Page
 --------------------------------------------------
-| All | Beaches | Mountains | Cities | Cultural | Adventure |
+| Hero section                                      |
+| Three featured destination cards                  |
+| Links to Destinations and Wishlist                 |
 --------------------------------------------------
 
-Main Content
+Destinations Page
 --------------------------------------------------
+| Search box                                         |
+| Category filters                                   |
 | Destination cards             | Sticky map           |
-| Destination cards             | OpenStreetMap or Google |
-| Empty/loading states          | Map mode badge       |
 --------------------------------------------------
 
-Destination Modal
+Wishlist Page
 --------------------------------------------------
-| Image | Rating | Location | Details | Attractions |
+| Saved destination cards                            |
+| Empty-wishlist call to action                      |
+| Destination detail modal                           |
 --------------------------------------------------
 
-Wishlist Offcanvas | Toast | Footer
+Shared Destination Modal | Wishlist Offcanvas | Toast | Footer
 ```
 
 > No finished wireframe image is stored in the repository yet. Add the desktop and mobile wireframe exports to `docs/wireframes/` and replace this placeholder link with direct screenshots or SVG links.
@@ -98,6 +167,29 @@ Mockups will be stored in [docs/mockups](docs/mockups/). Final mockups should sh
 - empty search state
 
 > The mockup assets are pending. They must not be represented as finished evidence until the final designs are available.
+
+## Duplication and navigation review
+
+The original single-page structure has been divided into three purpose-led pages:
+
+- **Home:** introduces the service and shows featured destinations.
+- **Destinations:** owns searching, category filtering, destination cards and the interactive map.
+- **Wishlist:** owns the persisted saved-destination collection.
+
+Repeated navigation destinations now lead to one clearly named page instead of presenting multiple links that perform the same action. The destination detail modal and wishlist offcanvas are intentionally shared across pages because they display the same state and data rather than duplicating page-specific functionality.
+
+## GitHub organisation
+
+The repository separates files by responsibility:
+
+- HTML pages are stored at the repository root for direct GitHub Pages compatibility.
+- Global visual rules are stored in `assets/css/style.css`.
+- Shared interactive functionality is stored in `assets/js/script.js`.
+- Static images are grouped in `assets/images/`.
+- Wireframes, mock-ups, validation results and testing screenshots are stored under `docs/`.
+- `.gitignore` excludes local environment, dependency, editor and generated-cache files.
+
+Any future JavaScript modules should be separated by feature, such as destination data, wishlist storage, map initialisation and modal UI, rather than placing unrelated behaviour in one large file.
 
 ### Colour and typography
 
@@ -130,6 +222,24 @@ The current implementation does not embed an iframe. The map is rendered with Le
 
 If an iframe is added in a future deployment, document the provider, purpose, URL, title attribute, loading behaviour and browser test result here.
 
+## Functionality and simulated features
+
+### Wishlist and local storage
+
+The wishlist is a front-end demonstration using the `wanderlust_wishlist` browser `localStorage` key. Adding or removing a destination updates the badge, cards and drawer immediately, and the saved IDs and destination objects remain available after a page refresh.
+
+This is simulated data persistence rather than account-based storage. It is not synchronised between browsers or devices and must not be presented as a backend database. A future implementation should store authenticated users' wishlists on a server.
+
+### Map functionality
+
+Leaflet and OpenStreetMap operate as the working demo map. Google Maps and Places are optional integrations activated by a browser-local API key. Entering, saving or clearing a key changes the map mode immediately, but the key is not a backend-managed secret and is not suitable for production without restrictions and secure server configuration.
+
+### Confirmation messages
+
+Wishlist save, removal and clear actions display simulated toast feedback. These messages confirm the local browser action only; they do not confirm a booking, payment or server-side reservation.
+
+Google Maps activation and invalid-key feedback are also status messages. No trip booking, hotel reservation or external purchase is simulated or processed.
+
 ## Manual testing
 
 | Test area | Test performed | Expected result | Actual result | Pass/Fail |
@@ -144,6 +254,36 @@ If an iframe is added in a future deployment, document the provider, purpose, UR
 | Google map | Enter a valid Google API key | Google Maps and Places activate | Pending browser review | Pending |
 | Invalid key | Enter an invalid key | Application returns to demo mode with feedback | Pending browser review | Pending |
 | Responsiveness | Review desktop, tablet and mobile widths | Layouts remain readable without overlap | Pending browser review | Pending |
+
+## Accessibility testing
+
+Accessibility testing should cover both automated checks and manual browser review:
+
+- semantic HTML landmarks, headings and lists
+- descriptive image alternative text
+- form and modal labels
+- keyboard access to navigation, filters, buttons and modal controls
+- visible focus states
+- sufficient text and control colour contrast
+- reduced dependence on colour alone for active and saved states
+- modal and offcanvas focus behaviour
+- responsive text and control sizing
+- screen-reader announcements for toast and status messages
+
+The result table should record the tool used, tested page or component, browser, issue, severity, fix and retest status. Automated accessibility checks are a starting point and do not replace keyboard and screen-reader testing.
+
+## JavaScript linting
+
+JavaScript should be linted before final submission. A suitable setup is ESLint with environment globals for browser and jQuery:
+
+```bash
+npm install --save-dev eslint
+npx eslint assets/js/script.js
+```
+
+Record both failed lint output before correction and successful lint output after correction. Screenshots or terminal text should be stored in `docs/testing/screenshots/`.
+
+> JavaScript linting is planned but not yet configured or executed. There is currently no lint configuration or passing lint result to claim.
 
 ## Bugs found during testing and fixes
 
@@ -173,7 +313,9 @@ Evidence to record:
 4. Save it in [docs/testing/screenshots](docs/testing/screenshots/).
 5. Record the URL and result below.
 
-> 404 screenshot pending: no capture has been added yet.
+The project includes a custom `404.html` page matching the WanderLust navigation, colours and footer. It provides a link back to the Home page.
+
+> 404 implementation is complete, but deployment testing and the 404 screenshot remain pending.
 
 ## Failed and successful test screenshots
 
@@ -376,6 +518,9 @@ The key is stored in local storage only for this demo. Production deployments sh
 ```text
 submission-project/
 ├── index.html
+├── destinations.html
+├── wishlist.html
+├── 404.html
 ├── README.md
 ├── .gitignore
 ├── assets/

@@ -1,6 +1,4 @@
-/* ==========================================================================
-           TRAVEL AGENCY DESIGN TOKENS & PALETTE
-           ========================================================================== */
+/* TRAVEL AGENCY DESIGN TOKENS & PALETTE */
         :root {
             --primary-teal: #0F4C5C;
             --primary-navy: #1B4965;
@@ -25,9 +23,7 @@
             font-family: 'Playfair Display', serif;
         }
 
-        /* ==========================================================================
-           NAVIGATION & HEADER
-           ========================================================================== */
+        /* NAVIGATION & HEADER */
         .navbar-travel {
             background-color: rgba(15, 76, 92, 0.96);
             backdrop-filter: blur(10px);
@@ -44,6 +40,19 @@
 
         .navbar-brand span {
             color: var(--accent-sunset);
+        }
+
+        .navbar-travel .nav-link {
+            color: rgba(255, 255, 255, 0.78);
+            font-weight: 600;
+            border-radius: 50px;
+            padding: 0.45rem 0.85rem;
+        }
+
+        .navbar-travel .nav-link:hover,
+        .navbar-travel .nav-link.active {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.12);
         }
 
         .btn-coral {
@@ -77,9 +86,7 @@
             border-color: #FFFFFF;
         }
 
-        /* ==========================================================================
-           HERO SECTION & SEARCH BAR
-           ========================================================================== */
+        /* HERO SECTION & SEARCH BAR */
         .hero-section {
             background: linear-gradient(135deg, rgba(15, 76, 92, 0.92), rgba(27, 73, 101, 0.85)),
                         url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
@@ -180,9 +187,7 @@
             z-index: 1060 !important;
         }
 
-        /* ==========================================================================
-           CATEGORY PILLS & FILTER BAR
-           ========================================================================== */
+        /* CATEGORY PILLS & FILTER BAR */
         .category-bar {
             background-color: var(--bg-sand);
             border-bottom: 1px solid rgba(15, 76, 92, 0.08);
@@ -214,9 +219,7 @@
             box-shadow: 0 4px 12px rgba(15, 76, 92, 0.25);
         }
 
-        /* ==========================================================================
-           DESTINATION CARDS & SPLIT MAP LAYOUT
-           ========================================================================== */
+        /* DESTINATION CARDS & SPLIT MAP LAYOUT */
         .destination-card {
             background: #FFFFFF;
             border-radius: 20px;
@@ -357,9 +360,7 @@
             z-index: 1000 !important;
         }
 
-        /* ==========================================================================
-           MODAL & DETAIL STYLING
-           ========================================================================== */
+        /* MODAL & DETAIL STYLING */
         .modal-content {
             border-radius: 24px;
             border: none;
@@ -401,6 +402,7 @@
             z-index: 1100;
         }
 
+        /* Tablet and laptop layouts */
         @media (max-width: 991.98px) {
             .map-sticky-container {
                 position: relative;
@@ -411,6 +413,124 @@
             }
             .hero-section {
                 padding: 3rem 0 3.5rem;
+            }
+            .category-bar-sticky {
+                top: 63px;
+            }
+        }
+
+        /* Small tablets and large phones */
+        @media (max-width: 767.98px) {
+            .navbar-travel {
+                padding: 0.65rem 0;
+            }
+            .navbar-brand {
+                font-size: 1.35rem;
+            }
+            .hero-section {
+                padding: 2.5rem 0 3rem;
+            }
+            .hero-section h1 {
+                font-size: 2.25rem;
+            }
+            .hero-badge {
+                max-width: 100%;
+                line-height: 1.4;
+            }
+            .search-box-wrapper {
+                margin-top: 1.25rem;
+            }
+            .category-bar {
+                padding: 0.75rem 0;
+            }
+            .category-bar-sticky {
+                top: 61px;
+            }
+            .card-img-wrapper {
+                height: 230px;
+            }
+            .map-sticky-container {
+                height: 340px;
+                min-height: 340px;
+            }
+            .detail-hero-img {
+                height: 240px;
+            }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 575.98px) {
+            .navbar .container {
+                padding-left: 0.75rem;
+                padding-right: 0.75rem;
+            }
+            .navbar-brand {
+                font-size: 1.15rem;
+            }
+            .navbar-brand i {
+                display: none;
+            }
+            .hero-section h1 {
+                font-size: 1.85rem;
+            }
+            .hero-lead {
+                font-size: 1rem;
+            }
+            .hero-badge {
+                font-size: 0.75rem;
+            }
+            .search-box-wrapper {
+                padding: 0.5rem;
+            }
+            .search-input-group .form-control {
+                height: 48px;
+                font-size: 0.95rem;
+                padding-left: 2.35rem;
+            }
+            .category-bar-sticky {
+                top: 57px;
+            }
+            .cat-pill {
+                padding: 0.45rem 0.85rem;
+                font-size: 0.82rem;
+            }
+            .card-img-wrapper {
+                height: 200px;
+            }
+            .map-sticky-container {
+                height: 300px;
+                min-height: 300px;
+                border-radius: 16px;
+            }
+            .map-mode-badge {
+                max-width: calc(100% - 24px);
+                left: 12px;
+                bottom: 12px;
+                font-size: 0.68rem;
+            }
+            .toast-container-custom {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+            }
+            .detail-hero-img {
+                height: 210px;
+            }
+            .footer-navy {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+        }
+
+        /* High-density and small-height screens */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .hero-section {
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+            .map-sticky-container {
+                height: 320px;
+                min-height: 320px;
             }
         }
 

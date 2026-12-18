@@ -203,10 +203,10 @@
 
             // Bootstrap Toast Helper
             const toastEl = document.getElementById("appToast");
-            const bsToast = new bootstrap.Toast(toastEl, { delay: 3000 });
+            const bsToast = toastEl ? new bootstrap.Toast(toastEl, { delay: 3000 }) : null;
             function showToast(msg) {
                 $("#appToastMessage").text(msg);
-                bsToast.show();
+                if (bsToast) bsToast.show();
             }
 
             // ==================================================================
@@ -214,8 +214,11 @@
             // ==================================================================
             function initApp() {
                 updateWishlistUI();
+                renderWishlistPage();
 
-                if (googleApiKey && googleApiKey.trim().length > 10) {
+                if ($("#interactiveMap").length === 0) {
+                    renderDestinations();
+                } else if (googleApiKey && googleApiKey.trim().length > 10) {
                     $("#googleApiKeyInput").val(googleApiKey);
                     loadGoogleMapsScript(googleApiKey);
                 } else {
@@ -229,6 +232,7 @@
                 isGoogleMapsActive = false;
                 $("#apiStatusLabel").text("Demo Map Mode");
                 $("#mapEngineBadge").html('<i class="bi bi-geo-alt-fill text-warning me-1"></i> Interactive Map (OpenStreetMap + Curated Places)');
+                if ($("#interactiveMap").length === 0) return;
 
                 if (leafletMap) {
                     leafletMap.remove();
@@ -298,6 +302,7 @@
             // Setup Google Places Autocomplete on Hero Input
             function initGooglePlacesAutocomplete() {
                 const input = document.getElementById("destinationSearchInput");
+                if (!input || !google.maps.places) return;
                 const autocomplete = new google.maps.places.Autocomplete(input, {
                     types: ["(regions)"]
                 });
@@ -534,6 +539,10 @@
             function renderDestinations() {
                 const filtered = getFilteredDestinations();
                 const $grid = $("#destinationsGrid").empty();
+                if ($grid.length === 0) {
+                    updateMapMarkers(filtered);
+                    return;
+                }
 
                 $("#resultsCountText").text(`Showing ${filtered.length} destination${filtered.length === 1 ? "" : "s"}`);
 
@@ -543,7 +552,11 @@
                     $("#emptyResultsBox").addClass("d-none");
                 }
 
-                filtered.forEach(dest => {
+                const visibleDestinations = document.body.dataset.page === "home"
+                    ? filtered.slice(0, 3)
+                    : filtered;
+
+                visibleDestinations.forEach(dest => {
                     const isSaved = wishlist.some(item => item.id === dest.id);
                     const cardHtml = `
                         <div class="col-12 col-md-6">
@@ -745,6 +758,7 @@
                 updateWishlistUI();
                 updateModalWishlistButton();
                 renderDestinations();
+                renderWishlistPage();
             }
 
             function updateWishlistUI() {
@@ -787,6 +801,43 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    `);
+                });
+            }
+
+            function renderWishlistPage() {
+                const $grid = $("#wishlistGrid").empty();
+                if ($grid.length === 0) return;
+
+                $("#wishlistPageCount").text(`${wishlist.length} saved destination${wishlist.length === 1 ? "" : "s"}`);
+
+                if (wishlist.length === 0) {
+                    $("#wishlistEmptyState").removeClass("d-none");
+                    return;
+                }
+
+                $("#wishlistEmptyState").addClass("d-none");
+                wishlist.forEach(item => {
+                    $grid.append(`
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <article class="destination-card" data-id="${item.id}">
+                                <div class="card-img-wrapper">
+                                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/800x500/0F4C5C/FFFFFF?text=${encodeURIComponent(item.name)}'">
+                                    <span class="card-category-badge">${item.category}</span>
+                                    <button class="btn-wishlist-float saved btn-remove-wishlist" data-id="${item.id}" title="Remove from Wishlist">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                </div>
+                                <div class="p-3 p-xl-4 d-flex flex-column flex-grow-1">
+                                    <h5 class="fw-bold mb-1">${item.name}</h5>
+                                    <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${item.country}</p>
+                                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                        <span class="fw-bold small text-primary-teal">${item.budget}</span>
+                                        <button class="btn btn-sm btn-coral px-3 btn-wishlist-view" data-id="${item.id}">View</button>
+                                    </div>
+                                </div>
+                            </article>
                         </div>
                     `);
                 });
@@ -880,6 +931,10 @@
                 toggleWishlist($(this).data("id"));
             });
 
+            $("#wishlistGrid").on("click", ".btn-remove-wishlist", function () {
+                toggleWishlist($(this).data("id"));
+            });
+
             $("#wishlistItemsContainer").on("click", ".btn-wishlist-view", function () {
                 const id = $(this).data("id");
                 const dest = activeDestinations.find(d => d.id === id) || wishlist.find(d => d.id === id);
@@ -889,11 +944,18 @@
                 if (dest) openDestinationModal(dest);
             });
 
+            $("#wishlistGrid").on("click", ".btn-wishlist-view", function () {
+                const id = $(this).data("id");
+                const dest = wishlist.find(d => d.id === id);
+                if (dest) openDestinationModal(dest);
+            });
+
             $("#clearWishlistBtn").on("click", function () {
                 wishlist = [];
                 localStorage.setItem("wanderlust_wishlist", JSON.stringify(wishlist));
                 updateWishlistUI();
                 renderDestinations();
+                renderWishlistPage();
                 showToast("Wishlist cleared.");
             });
 
