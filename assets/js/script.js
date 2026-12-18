@@ -463,7 +463,7 @@
                         <div class="autocomplete-item">
                             <div>
                                 <div class="fw-bold"><i class="bi bi-geo-alt text-primary me-2"></i>${displayName}</div>
-                                <div class="small text-muted text-truncate" class="small text-muted text-truncate place-display-name">${place.display_name}</div>
+                                <div class="small text-muted text-truncate place-display-name">${place.display_name}</div>
                             </div>
                             <span class="badge bg-primary-subtle text-primary">Explore Place</span>
                         </div>
@@ -578,13 +578,13 @@
                                     <p class="text-muted small mb-2">
                                         <i class="bi bi-geo-alt-fill text-danger me-1"></i>${dest.country}
                                     </p>
-                                    <p class="small text-secondary mb-3 flex-grow-1" class="small text-secondary mb-3 flex-grow-1 destination-description">
+                                    <p class="small text-secondary mb-3 flex-grow-1 destination-description">
                                         ${dest.summary}
                                     </p>
                                     <div class="d-flex align-items-center justify-content-between pt-2 border-top">
                                         <div>
-                                            <span class="text-muted d-block" class="text-muted d-block budget-label">EST. BUDGET</span>
-                                            <span class="fw-bold small" class="text-primary-teal">${dest.budget}</span>
+                                            <span class="text-muted d-block budget-label">EST. BUDGET</span>
+                                            <span class="fw-bold small text-primary-teal">${dest.budget}</span>
                                         </div>
                                         <div class="d-flex gap-2">
                                             <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 btn-pin-focus" data-id="${dest.id}" title="Locate on Map">
@@ -714,7 +714,7 @@
                             <div class="attraction-chip d-flex align-items-center justify-content-between">
                                 <div>
                                     <div class="fw-bold small text-dark">${attr.name}</div>
-                                    <div class="text-muted" class="text-muted attraction-type">${attr.type}</div>
+                                    <div class="text-muted attraction-type">${attr.type}</div>
                                 </div>
                                 <i class="bi bi-arrow-up-right-circle text-primary fs-5"></i>
                             </div>
@@ -781,7 +781,7 @@
                         <div class="card mb-3 border-0 shadow-sm rounded-4 overflow-hidden">
                             <div class="row g-0 align-items-center">
                                 <div class="col-4">
-                                    <img src="${item.image}" alt="${item.name}" class="img-fluid" class="img-fluid wishlist-image">
+                                    <img src="${item.image}" alt="${item.name}" class="img-fluid wishlist-image">
                                 </div>
                                 <div class="col-8">
                                     <div class="card-body py-2 px-3">
@@ -791,10 +791,10 @@
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
-                                        <div class="text-muted" class="text-muted attraction-type">${item.country}</div>
+                                        <div class="text-muted attraction-type">${item.country}</div>
                                         <div class="d-flex justify-content-between align-items-center mt-1">
-                                            <span class="badge bg-light text-dark border" class="badge bg-light text-dark border wishlist-budget">${item.budget}</span>
-                                            <button class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold btn-wishlist-view" data-id="${item.id}" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold btn-wishlist-view text-primary-teal wishlist-view-link">
+                                            <span class="badge bg-light text-dark border wishlist-budget">${item.budget}</span>
+                                            <button class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold btn-wishlist-view text-primary-teal wishlist-view-link" data-id="${item.id}">
                                                 View &rarr;
                                             </button>
                                         </div>
