@@ -1,0 +1,318 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLust | Holiday Destination Explorer</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Leaflet CSS, Fallback Interactive Map Engine when no Google API key is active -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+         NAVIGATION BAR  -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-travel sticky-top">
+        <div class="container">
+            <a class="navbar-brand brand-font d-flex align-items-center gap-2" href="#">
+                <i class="bi bi-compass-fill text-warning"></i>
+                Wander<span>Lust</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 order-lg-3">
+                <!-- Google API Key Settings Button -->
+                <button class="btn btn-teal-outline btn-sm px-3 py-2 d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#apiSettingsModal" title="Configure Google Maps & Places API Key">
+                    <i class="bi bi-key-fill text-warning"></i>
+                    <span class="d-none d-sm-inline" id="apiStatusLabel">Demo Map Mode</span>
+                </button>
+
+                <!-- Saved Wishlist Button -->
+                <button class="btn btn-coral btn-sm px-3 py-2 d-flex align-items-center gap-2 position-relative" data-bs-toggle="offcanvas" data-bs-target="#wishlistDrawer">
+                    <i class="bi bi-heart-fill"></i>
+                    <span class="d-none d-sm-inline">Wishlist</span>
+                    <span class="badge bg-white text-dark rounded-pill" id="wishlistCountBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ======================================================================
+         HERO SEARCH SECTION
+         ====================================================================== -->
+    <header class="hero-section text-center">
+        <div class="container">
+            <span class="hero-badge">
+                <i class="bi bi-stars me-1"></i> Curated Escapes & Live Google Places Discovery
+            </span>
+            <h1 class="display-4 fw-bold mb-3">Find Your Next Unforgettable Holiday</h1>
+            <p class="lead mx-auto opacity-90 hero-lead">
+                Search iconic cities, hidden coastal retreats, or alpine adventures. Explore live maps, top-rated local attractions, and build your personal travel wishlist.
+            </p>
+
+            <!-- Search Box with Autocomplete -->
+            <div class="search-box-wrapper">
+                <form id="destinationSearchForm" class="row g-2 align-items-center">
+                    <div class="col-12 col-md-8">
+                        <div class="search-input-group">
+                            <i class="bi bi-geo-alt-fill search-input-icon"></i>
+                            <input type="text" id="destinationSearchInput" class="form-control" placeholder="Where do you want to go? (e.g., Amalfi Coast, Kyoto, Banff, Reykjavik...)" autocomplete="off">
+                            <!-- Custom Autocomplete Dropdown (used in Demo/OSM mode) -->
+                            <div id="customAutocompleteList" class="autocomplete-results"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-coral w-100 py-3 d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-search"></i>
+                            <span>Explore</span>
+                        </button>
+                        <button type="button" id="resetSearchBtn" class="btn btn-light border rounded-4 px-3" title="Reset Search & Filters">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         CATEGORY FILTER BAR
+         ====================================================================== -->
+    <section class="category-bar sticky-top category-bar-sticky">
+        <div class="container">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2 overflow-auto pb-1" id="categoryFilterContainer">
+                    <button class="cat-pill active" data-category="All">
+                        <i class="bi bi-globe2 me-1"></i> All Escapes
+                    </button>
+                    <button class="cat-pill" data-category="Beaches">
+                        <i class="bi bi-umbrella-fill me-1"></i> Beaches
+                    </button>
+                    <button class="cat-pill" data-category="Mountains">
+                        <i class="bi bi-triangle-fill me-1"></i> Mountains
+                    </button>
+                    <button class="cat-pill" data-category="Cities">
+                        <i class="bi bi-buildings-fill me-1"></i> Cities
+                    </button>
+                    <button class="cat-pill" data-category="Cultural">
+                        <i class="bi bi-bank2 me-1"></i> Cultural
+                    </button>
+                    <button class="cat-pill" data-category="Adventure">
+                        <i class="bi bi-compass me-1"></i> Adventure
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <span class="text-muted small fw-semibold" id="resultsCountText">Showing 8 destinations</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN CONTENT: DESTINATION CARDS + INTERACTIVE MAP
+         ====================================================================== -->
+    <main class="container py-4 py-lg-5">
+        <div class="row g-4">
+            <!-- Left Column: Destination Cards Grid -->
+            <div class="col-12 col-lg-7 order-2 order-lg-1">
+                <div id="loadingSpinner" class="text-center py-5 d-none">
+                    <div class="spinner-border text-primary spinner-large" role="status"></div>
+                    <p class="mt-3 text-muted fw-semibold">Fetching live destination insights & attractions...</p>
+                </div>
+
+                <div class="row g-4" id="destinationsGrid">
+                    <!-- Destination Cards dynamically injected by jQuery -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="emptyResultsBox" class="text-center py-5 px-3 bg-white rounded-4 shadow-sm d-none">
+                    <i class="bi bi-map display-4 text-muted"></i>
+                    <h4 class="mt-3 fw-bold">No matching destinations found</h4>
+                    <p class="text-muted">Try searching for another city or reset your category filters.</p>
+                    <button class="btn btn-coral mt-2" id="emptyResetBtn">Show All Destinations</button>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Map -->
+            <div class="col-12 col-lg-5 order-1 order-lg-2">
+                <div class="map-sticky-container">
+                    <div id="interactiveMap"></div>
+                    <div class="map-mode-badge" id="mapEngineBadge">
+                        <i class="bi bi-geo-alt-fill text-warning me-1"></i> Interactive Map (OpenStreetMap + Curated Places)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         DESTINATION DETAILS MODAL
+         ====================================================================== -->
+    <div class="modal fade" id="destinationDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content shadow-lg">
+                <div class="position-relative">
+                    <img id="modalHeroImg" src="" alt="Destination" class="detail-hero-img">
+                    <button type="button" class="btn-close bg-white p-2 rounded-circle position-absolute top-0 end-0 m-3 shadow" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="position-absolute bottom-0 start-0 w-100 p-4 card-overlay">
+                        <span class="badge bg-warning text-dark mb-2" id="modalCategoryBadge">Category</span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                            <div>
+                                <h2 class="fw-bold mb-0" id="modalTitle">Destination Name</h2>
+                                <p class="mb-0 opacity-90" id="modalLocation"><i class="bi bi-geo-alt-fill me-1"></i>Country</p>
+                            </div>
+                            <div class="bg-white text-dark px-3 py-1 rounded-pill fw-bold shadow-sm">
+                                <i class="bi bi-star-fill text-warning me-1"></i><span id="modalRating">4.9</span>
+                                <span class="text-muted fw-normal small" id="modalReviewsCount">(1,240 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-body p-4">
+                    <!-- Overview Description -->
+                    <p class="lead fs-6 text-secondary mb-4" id="modalDescription"></p>
+
+                    <!-- Key Travel Metrics Grid -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-sm-4">
+                            <div class="info-stat-box">
+                                <div class="text-muted small fw-semibold mb-1"><i class="bi bi-sun-fill text-warning me-1"></i> BEST TIME TO VISIT</div>
+                                <div class="fw-bold text-dark" id="modalBestTime">May – September</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <div class="info-stat-box">
+                                <div class="text-muted small fw-semibold mb-1"><i class="bi bi-thermometer-half text-danger me-1"></i> AVG. WEATHER</div>
+                                <div class="fw-bold text-dark" id="modalWeather">24°C • Sunny & Breezy</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <div class="info-stat-box">
+                                <div class="text-muted small fw-semibold mb-1"><i class="bi bi-wallet2 text-success me-1"></i> EST. BUDGET / DAY</div>
+                                <div class="fw-bold text-dark" id="modalBudget">$180 – $260 / day</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Must-See Attractions & Hotels -->
+                    <h5 class="fw-bold mb-3 text-primary-teal">
+                        <i class="bi bi-compass-fill me-2 text-warning"></i>Top Attractions & Nearby Highlights
+                    </h5>
+                    <div class="row g-2 mb-3" id="modalAttractionsList">
+                        <!-- Dynamically populated attractions -->
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light border-0 px-4 py-3 d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                    <div class="d-flex gap-2">
+                        <button type="button" id="modalFlyToMapBtn" class="btn btn-outline-primary rounded-pill px-3" data-bs-dismiss="modal">
+                            <i class="bi bi-pin-map-fill me-1"></i> View on Map
+                        </button>
+                        <button type="button" id="modalWishlistBtn" class="btn btn-coral px-4">
+                            <i class="bi bi-heart me-1"></i> Save to Wishlist
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         GOOGLE MAPS & PLACES API CONFIGURATION MODAL
+         ====================================================================== -->
+    <div class="modal fade" id="apiSettingsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header text-white modal-header-teal">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-google me-2"></i>Google Maps & Places API Setup</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-muted">
+                        WanderLust works immediately out-of-the-box using curated destinations and OpenStreetMap/Nominatim search. To unlock <strong>live Google Places Autocomplete, real Google Photos, Ratings, and Google Maps</strong>, enter your Google Cloud API key below:
+                    </p>
+                    <div class="mb-3">
+                        <label for="googleApiKeyInput" class="form-label fw-semibold small">Google Maps JavaScript API Key (with Places Library)</label>
+                        <input type="text" id="googleApiKeyInput" class="form-control rounded-3" placeholder="AIzaSy...">
+                    </div>
+                    <div class="alert alert-warning small py-2 mb-0">
+                        <i class="bi bi-info-circle-fill me-1"></i> Your key is stored locally in your browser's <code>localStorage</code> and never sent to any third-party server.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex justify-content-between">
+                    <button type="button" id="clearApiKeyBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3">Use Demo Mode</button>
+                    <button type="button" id="saveApiKeyBtn" class="btn btn-coral btn-sm px-4 py-2">Save & Activate Google Maps</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         WISHLIST OFFCANVAS DRAWER
+         ====================================================================== -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="wishlistDrawer" aria-labelledby="wishlistDrawerLabel">
+        <div class="offcanvas-header text-white offcanvas-header-teal">
+            <h5 class="offcanvas-title fw-bold brand-font" id="wishlistDrawerLabel">
+                <i class="bi bi-heart-fill text-warning me-2"></i>My Travel Wishlist
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <p class="text-muted small mb-3">Your saved holiday destinations are stored automatically in your browser.</p>
+            <div id="wishlistItemsContainer" class="flex-grow-1 overflow-auto">
+                <!-- Wishlist items injected via jQuery -->
+            </div>
+            <div class="pt-3 border-top mt-3">
+                <button id="clearWishlistBtn" class="btn btn-outline-secondary btn-sm w-100 rounded-pill">Clear All Saved Places</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         FLOATING TOAST NOTIFICATION
+         ====================================================================== -->
+    <div class="toast-container-custom">
+        <div id="appToast" class="toast align-items-center text-white border-0 rounded-4 shadow-lg toast-teal" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold" id="appToastMessage">Action completed!</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         FOOTER
+         ====================================================================== -->
+    <footer class="py-4 mt-5 text-center text-white footer-navy">
+        <div class="container">
+            <p class="mb-1 brand-font fs-5">Wander<span class="accent-sunset-text">Lust</span> Travel Explorer</p>
+            <p class="small opacity-75 mb-0">Built with Bootstrap 5, jQuery, Google Maps & Places API / OpenStreetMap.</p>
+        </div>
+    </footer>
+
+    <!-- ======================================================================
+         JAVASCRIPT LIBRARIES (jQuery, Bootstrap Bundle, Leaflet)
+         ====================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    
+    <script src="assets/js/script.js"></script>
+</body>
+</html>
