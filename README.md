@@ -555,6 +555,32 @@ submission-project/
 
 This README structure follows the evidence-based documentation approach used by the swimming-club project, adapted for WanderLust.
 
+## AI-assisted development and testing reflection
+
+GitHub Copilot was used as an experimental development and fault-finding assistant for this project. It supported tasks such as:
+
+- separating HTML, CSS and JavaScript
+- identifying repeated markup and duplicate HTML attributes
+- suggesting responsive CSS media-query rules
+- drafting test plans and README documentation
+- proposing troubleshooting steps for maps, Git and browser testing
+
+Copilot was used as a tool for ideas and investigation, not as an unquestionable source of truth. I reviewed, tested and adapted the suggested changes before they were accepted.
+
+This experiment helped me understand that AI-generated code and documentation may contain generic patterns, unnecessary suggestions or changes that do not match the exact project requirements. AI can quickly produce an initial solution, but it cannot fully be trusted without human review.
+
+In particular, the project files and browser behaviour needed to be checked directly because generic AI responses may:
+
+- assume that dependencies or tools are already configured
+- repeat or duplicate markup
+- describe testing evidence that has not actually been produced
+- overlook project-specific structure or broken links
+- provide plausible explanations that require verification
+
+The completed work was therefore assessed through repository checks, direct code review and manual or automated testing where available. AI did not replace the requirement to validate HTML and CSS, test JavaScript behaviour, capture real screenshots and confirm deployment results.
+
+The main lesson was to use AI to accelerate analysis and draft work while retaining responsibility for correctness, accuracy, user experience and evidence.
+
 ## Reflection
 
 ### What went well
