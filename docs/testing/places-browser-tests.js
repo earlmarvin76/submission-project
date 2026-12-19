@@ -15,6 +15,7 @@ const assets = {
 };
 
 const googleMock = `
+    (() => {
     window.__nearbyRequests = [];
     window.__mockMarkers = [];
     const location = { lat: () => 48.8566, lng: () => 2.3522 };
@@ -47,6 +48,7 @@ const googleMock = `
     window.google = { maps: { Map, Marker, InfoWindow, LatLngBounds,
         Animation: { DROP: 1 }, importLibrary: async () => ({ Place }) } };
     window.onGoogleMapsReady();
+    })();
 `;
 
 (async () => {
