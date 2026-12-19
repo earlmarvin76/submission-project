@@ -1,8 +1,8 @@
-# WanderLust Travel Explorer
+# Wakander
 
 ## Project purpose and target audience
 
-WanderLust is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
+Wakander is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
 
 The purpose is immediately visible in the page title, navigation and hero: users can find holiday ideas, open destination details and save them for later. The destination cards and matching/filtering tools are relevant to the audience because they reduce decision-making time and present budgets, weather, ratings and attractions in a consistent format.
 
@@ -147,7 +147,7 @@ The mockups are verified browser captures of the implemented design. They are st
 - [Empty search state](docs/testing/screenshots/desktop-search-empty-success.png)
 - [Wishlist interaction state](docs/testing/screenshots/desktop-wishlist-success.png)
 
-Open the [WanderLust design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe.
+Open the [Wakander design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe.
 
 ## Duplication and navigation review
 
@@ -407,32 +407,38 @@ The key is stored in local storage only for this demo. Production deployments sh
 
 ```text
 submission-project/
+├── .eslintrc.json
+├── .gitignore
+├── package-lock.json
+├── package.json
+├── README.md
 ├── index.html
 ├── destinations.html
 ├── wishlist.html
 ├── 404.html
-├── README.md
-├── .gitignore
 ├── assets/
 │   ├── css/
 │   │   └── style.css
 │   ├── js/
 │   │   ├── script.js
 │   │   ├── shared-ui.js
-│   │   └── wanderlust-utils.js
+│   │   ├── wanderlust-utils.js
+│   │   └── wanderlust-utils.test.js
 │   └── images/
+│       └── wanderlust-mark.svg
 └── docs/
     ├── design-gallery.html
     ├── wireframes/          # Desktop and mobile SVG wireframes
     ├── testing/
+    │   ├── run-browser-tests.js
     │   └── screenshots/
-    └── validation/
+    └── validation/          # W3C validation evidence
 ```
 
 ## Repository
 
 - Repository: [earlmarvin76/submission-project](https://github.com/earlmarvin76/submission-project)
-- Live site: [WanderLust on GitHub Pages](https://earlmarvin76.github.io/submission-project/)
+- Live site: [Wakander on GitHub Pages](https://earlmarvin76.github.io/submission-project/)
 
 ## Credits
 
@@ -445,7 +451,7 @@ submission-project/
 - Google Fonts: https://fonts.google.com/
 - Unsplash destination imagery: https://unsplash.com/
 
-This README structure follows the evidence-based documentation approach used by the swimming-club project, adapted for WanderLust.
+This README structure follows the evidence-based documentation approach used by the swimming-club project, adapted for Wakander.
 
 ## AI-assisted development and testing reflection
 
