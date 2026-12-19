@@ -42,6 +42,27 @@
             color: var(--accent-sunset);
         }
 
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-coral), var(--accent-sunset));
+            color: #FFFFFF;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1;
+            box-shadow: 0 4px 12px rgba(227, 100, 20, 0.28);
+        }
+
+        .navbar-brand .brand-logo {
+            color: #FFFFFF;
+        }
+
         .navbar-travel .nav-link {
             color: rgba(255, 255, 255, 0.78);
             font-weight: 600;
