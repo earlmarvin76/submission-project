@@ -118,7 +118,7 @@ The design uses a focused travel-agency visual identity rather than decorative e
 - **Spacing:** Bootstrap spacing utilities and consistent card, modal and panel radius values create predictable grouping without excessive ornament.
 - **Navigation:** One shared navigation component provides direct access to Home, Destinations and Wishlist. Duplicate links or actions are avoided where the same destination already has a dedicated page.
 - **Generic content:** Labels and copy describe the actual travel functionality. Decorative text and unrelated AI-generated filler are not used.
-- **Original assets:** Original wireframes and implemented-page mock-ups are stored in `docs/wireframes/` and `docs/mockups/` and linked below.
+- **Original assets:** Wireframes and browser-captured mockups are linked below. The same screenshot files serve both testing evidence and mockup previews.
 
 ### Wireframes
 
@@ -135,21 +135,19 @@ The wireframes establish the shared navigation, page hierarchy, search and filte
 
 ### Mockups
 
-The mockups are verified browser captures of the implemented design, stored in [docs/mockups](docs/mockups/):
+The mockups are verified browser captures of the implemented design. They are stored once in [docs/testing/screenshots](docs/testing/screenshots/) to avoid duplicate image files:
 
-- [Desktop Home](docs/mockups/desktop-home.png)
-- [Desktop Destinations](docs/mockups/desktop-destinations.png)
-- [Desktop Wishlist](docs/mockups/desktop-wishlist.png)
-- [Mobile Home](docs/mockups/mobile-home.png)
-- [Mobile Destinations](docs/mockups/mobile-destinations.png)
-- [Mobile Wishlist](docs/mockups/mobile-wishlist.png)
-- [Destination search results](docs/mockups/desktop-search-results.png)
-- [Empty search state](docs/mockups/desktop-empty-search.png)
-- [Wishlist interaction state](docs/mockups/desktop-wishlist-state.png)
+- [Desktop Home](docs/testing/screenshots/desktop-index.png)
+- [Desktop Destinations](docs/testing/screenshots/desktop-destinations.png)
+- [Desktop Wishlist](docs/testing/screenshots/desktop-wishlist.png)
+- [Mobile Home](docs/testing/screenshots/mobile-index.png)
+- [Mobile Destinations](docs/testing/screenshots/mobile-destinations.png)
+- [Mobile Wishlist](docs/testing/screenshots/mobile-wishlist.png)
+- [Destination search results](docs/testing/screenshots/desktop-search-category-success.png)
+- [Empty search state](docs/testing/screenshots/desktop-search-empty-success.png)
+- [Wishlist interaction state](docs/testing/screenshots/desktop-wishlist-success.png)
 
-Additional interaction states are retained in [docs/testing/screenshots](docs/testing/screenshots), including category filtering, empty search results, wishlist success, 404 pages and responsive variants.
-
-Open the [WanderLust design gallery](docs/design-gallery.html) to browse every wireframe and mockup, or view the live implementation in a page-embedded iframe.
+Open the [WanderLust design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe.
 
 ## Duplication and navigation review
 
@@ -163,13 +161,13 @@ Repeated navigation destinations now lead to one clearly named page instead of p
 
 ## GitHub organisation
 
-The repository separates files by responsibility:
+The repository organizes files by responsibility:
 
 - HTML pages are stored at the repository root for direct GitHub Pages compatibility.
 - Global visual rules are stored in `assets/css/style.css`.
-- Shared interactive functionality is stored in `assets/js/script.js`.
+- Shared UI markup is maintained in `assets/js/shared-ui.js`; page interactions are in `assets/js/script.js`.
 - Static images are grouped in `assets/images/`.
-- Wireframes, mock-ups, validation results and testing screenshots are stored under `docs/`.
+- Wireframes, validation results and testing screenshots are stored under `docs/`.
 - `.gitignore` excludes local environment, dependency, editor and generated-cache files.
 
 Any future JavaScript modules should be separated by feature, such as destination data, wishlist storage, map initialisation and modal UI, rather than placing unrelated behaviour in one large file.
@@ -201,15 +199,7 @@ On narrow screens, the map becomes a normal in-page panel rather than sticky, th
 
 ## Iframes
 
-The [design gallery](docs/design-gallery.html) embeds the deployed WanderLust Home page in an iframe with a descriptive title and lazy loading. The embedded implementation is the live GitHub Pages URL:
-
-```html
-<iframe
-    src="https://earlmarvin76.github.io/submission-project/index.html"
-    title="Live WanderLust Home page"
-    loading="lazy">
-</iframe>
-```
+The [design gallery](docs/design-gallery.html) contains one iframe embedding the live Home page. It has a descriptive title and lazy loading.
 
 The destination map itself is not an iframe. It uses Leaflet and OpenStreetMap JavaScript assets by default; Google Maps is loaded through its JavaScript SDK when a valid API key is entered.
 
@@ -231,20 +221,17 @@ Wishlist save, removal and clear actions display simulated toast feedback. These
 
 Google Maps activation and invalid-key feedback are also status messages. No trip booking, hotel reservation or external purchase is simulated or processed.
 
-## Manual testing
+## Browser testing
 
-| Test area | Test performed | Expected result | Actual result | Pass/Fail |
-| --- | --- | --- | --- | --- |
-| Page load | Open the local or deployed site | The page renders without console exceptions | Pending browser review | Pending |
-| Category filter | Select each category | Matching destination cards are displayed | Pending browser review | Pending |
-| Search | Enter known destination text | Matching cards and result count update | Pending browser review | Pending |
-| Empty search | Search for no matches | Empty-state message appears | Pending browser review | Pending |
-| Detail modal | Select a destination details button | The correct destination data appears | Pending browser review | Pending |
-| Wishlist | Add and remove destinations | Badge and drawer update; state persists | Pending browser review | Pending |
-| Demo map | Start without a Google API key | Leaflet and OpenStreetMap load | Pending browser review | Pending |
-| Google map | Enter a valid Google API key | Google Maps and Places activate | Pending browser review | Pending |
-| Invalid key | Enter an invalid key | Application returns to demo mode with feedback | Pending browser review | Pending |
-| Responsiveness | Review desktop, tablet and mobile widths | Layouts remain readable without overlap | Pending browser review | Pending |
+Run the browser capture and interaction smoke tests with:
+
+```bash
+npm run test:browser
+```
+
+The runner captures Home, Destinations, Wishlist and 404 pages at desktop and mobile viewports. It also exercises category filtering, an empty search, and saving a destination. Captures are stored once in [docs/testing/screenshots](docs/testing/screenshots/) and reused as the mockup previews linked above.
+
+This is not a full manual, accessibility or Google Maps API test. Those checks still require separate review and, for Google Maps, a valid restricted API key.
 
 ## Accessibility testing
 
@@ -265,16 +252,13 @@ The result table should record the tool used, tested page or component, browser,
 
 ## JavaScript linting
 
-JavaScript should be linted before final submission. A suitable setup is ESLint with environment globals for browser and jQuery:
+Run the configured ESLint checks with:
 
 ```bash
-npm install --save-dev eslint
-npx eslint assets/js/script.js
+npm run lint
 ```
 
-Record both failed lint output before correction and successful lint output after correction. Screenshots or terminal text should be stored in `docs/testing/screenshots/`.
-
-> JavaScript linting is planned but not yet configured or executed. There is currently no lint configuration or passing lint result to claim.
+The lint script checks `assets/js/script.js` and `docs/testing/run-browser-tests.js`.
 
 ## Bugs found during testing and fixes
 
@@ -288,57 +272,11 @@ Remove the example row and replace it with real findings. Do not report a fix as
 
 ## 404 testing
 
-Test the deployed 404 path in the browser, for example:
+The custom [404.html](404.html) page is captured in desktop and mobile screenshots. The browser runner also captures a deliberately invalid local URL; that capture shows the local server's response and does not verify GitHub Pages' deployed 404 routing.
 
-```text
-https://earlmarvin76.github.io/submission-project/this-page-does-not-exist
-```
+## Browser test screenshots
 
-For GitHub Pages, also verify the repository's custom `404.html` behaviour if the 404 page is added.
-
-Evidence to record:
-
-1. Navigate to a deliberately invalid URL.
-2. Confirm whether GitHub Pages or the browser shows a 404 response.
-3. Capture a full-page screenshot.
-4. Save it in [docs/testing/screenshots](docs/testing/screenshots/).
-5. Record the URL and result below.
-
-The project includes a custom `404.html` page matching the WanderLust navigation, colours and footer. It provides a link back to the Home page.
-
-> 404 implementation is complete, but deployment testing and the 404 screenshot remain pending.
-
-## Failed and successful test screenshots
-
-Testing screenshots will be stored in [docs/testing/screenshots](docs/testing/screenshots/). The evidence set should include:
-
-- desktop initial view
-- mobile initial view
-- successful search result
-- empty search result
-- successful wishlist action
-- detail modal
-- successful demo map load
-- successful Google Maps mode where permitted
-- responsive tablet view
-- 404 or not-found view
-- failed test capture showing the original failure
-- corrected test capture showing the successful result
-
-Suggested filenames:
-
-```text
-docs/testing/screenshots/desktop-home.png
-docs/testing/screenshots/mobile-home.png
-docs/testing/screenshots/search-success.png
-docs/testing/screenshots/search-failure.png
-docs/testing/screenshots/wishlist-success.png
-docs/testing/screenshots/modal-success.png
-docs/testing/screenshots/demo-map-success.png
-docs/testing/screenshots/404-test.png
-docs/testing/screenshots/failed-test-before-fix.png
-docs/testing/screenshots/successful-test-after-fix.png
-```
+The browser runner writes its current desktop, mobile and interaction captures to [docs/testing/screenshots](docs/testing/screenshots/). The [design gallery](docs/design-gallery.html) references those same files rather than maintaining a second set of identical mockup images.
 
 ## W3C HTML validation
 
@@ -374,58 +312,19 @@ Record CSS warnings separately from errors. A warning is not automatically a pas
 
 ## JavaScript testing with Jest
 
-The JavaScript is currently loaded as a browser script and depends on jQuery, Bootstrap and Leaflet. Jest tests should be added for logic that can be isolated from browser globals.
+The isolated destination utilities are tested in [wanderlust-utils.test.js](assets/js/wanderlust-utils.test.js). The current suite has eight passing tests.
 
-Install the test dependencies:
-
-```bash
-npm init -y
-npm install --save-dev jest jest-environment-jsdom
-```
-
-Add this script to `package.json`:
-
-```json
-"scripts": {
-  "test": "jest"
-}
-```
-
-Recommended test cases:
-
-1. Search filtering returns the expected destination.
-2. Unknown category or search text returns no destinations.
-3. Wishlist add operation adds an ID once.
-4. Wishlist remove operation removes the selected ID.
-5. localStorage restores a saved wishlist.
-6. Demo mode activates Leaflet when no API key exists.
-7. Invalid API key state clears and reverts to demo mode.
-8. Wishlist count matches stored destination count.
-9. Toast helper displays the supplied message.
-10. Responsive DOM classes do not break expected initial state.
-
-Run the suite:
+Run the tests:
 
 ```bash
 npm test
 ```
 
-Run the suite with coverage:
+Run with coverage:
 
 ```bash
-npm test -- --coverage
+npm run test:coverage
 ```
-
-Jest evidence should include:
-
-- failing test run before the fix
-- passing test run after the fix
-- terminal output screenshots
-- coverage summary where available
-
-These captures should be stored in [docs/testing/screenshots](docs/testing/screenshots/).
-
-> Jest is documented but not yet configured or executed in this repository. No passing or failing Jest result should be claimed until `package.json`, test files and terminal output exist.
 
 ## Responsiveness testing
 
@@ -439,13 +338,13 @@ Review the following sizes:
 - 1920px wide desktop width
 - short landscape viewport
 
-Capture each result and add the screenshot filename, viewport size and pass/fail outcome to the testing table.
+The browser runner currently captures at 1440x900 desktop and 375x812 mobile. The other listed sizes remain additional manual review targets.
 
 ## Deployment
 
 ### Live website
 
-Pending GitHub Pages deployment:
+The site is published on GitHub Pages:
 
 ```text
 https://earlmarvin76.github.io/submission-project/
@@ -499,7 +398,7 @@ The key is stored in local storage only for this demo. Production deployments sh
 - Leaflet 1.9.4
 - OpenStreetMap
 - Google Maps JavaScript API and Places API
-- Jest for future JavaScript unit testing
+- Jest for utility unit tests
 - W3C Nu HTML Checker
 - W3C CSS Validator
 - GitHub Pages
@@ -518,12 +417,13 @@ submission-project/
 │   ├── css/
 │   │   └── style.css
 │   ├── js/
-│   │   └── script.js
+│   │   ├── script.js
+│   │   ├── shared-ui.js
+│   │   └── wanderlust-utils.js
 │   └── images/
 └── docs/
     ├── design-gallery.html
     ├── wireframes/          # Desktop and mobile SVG wireframes
-    ├── mockups/             # Desktop/mobile and interaction-state PNGs
     ├── testing/
     │   └── screenshots/
     └── validation/
@@ -551,7 +451,6 @@ This README structure follows the evidence-based documentation approach used by 
 
 GitHub Copilot was used as an experimental development and fault-finding assistant for this project. It supported tasks such as:
 
-- separating HTML, CSS and JavaScript
 - identifying repeated markup and duplicate HTML attributes
 - suggesting responsive CSS media-query rules
 - drafting test plans and README documentation

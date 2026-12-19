@@ -9,7 +9,7 @@
   "scripts": {
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "lint": "eslint assets/js/script.js docs/testing/run-browser-tests.js",
+    "lint": "eslint assets/js/script.js assets/js/shared-ui.js docs/testing/run-browser-tests.js",
     "test:browser": "node docs/testing/run-browser-tests.js"
   },
   "repository": {
