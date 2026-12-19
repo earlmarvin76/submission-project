@@ -2,8 +2,17 @@ const {
     normalizeText,
     filterDestinations,
     toggleWishlistId,
-    formatDestinationCount
+    formatDestinationCount,
+    googleMapsSearchUrl
 } = require("./wanderlust-utils");
+
+test("builds a properly encoded Google Maps search link without an API key", () => {
+    const url = new URL(googleMapsSearchUrl("restaurants near Paris & Île-de-France"));
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/search/");
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(url.searchParams.get("query")).toBe("restaurants near Paris & Île-de-France");
+    expect(url.searchParams.has("key")).toBe(false);
+});
 
 const destinations = [
     { id: "amalfi", name: "Amalfi Coast", country: "Italy", category: "Beaches" },

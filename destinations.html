@@ -42,7 +42,15 @@
                     <div class="col-12 col-md-8"><div class="search-input-group"><i class="bi bi-geo-alt-fill search-input-icon"></i><input type="text" id="destinationSearchInput" class="form-control" placeholder="Search a city, country or category..." autocomplete="off"></div></div>
                     <div class="col-12 col-md-4 d-flex gap-2"><button type="submit" class="btn btn-coral w-100 py-3">Explore</button><button type="button" id="resetSearchBtn" class="btn btn-light border rounded-4 px-3" title="Reset search and filters" aria-label="Reset search and filters"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button></div>
                 </form>
-                <div id="customAutocompleteList" class="autocomplete-results"></div>
+                <div id="customAutocompleteList" class="autocomplete-results" role="status" aria-live="polite"></div>
+                <p class="small text-muted mt-2 mb-1">Enter any city and open Google Maps in a new tab; no API key is needed.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-2" id="externalCitySearch">
+                    <a class="btn btn-sm btn-outline-primary" data-search-type="city" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">City map</a>
+                    <a class="btn btn-sm btn-outline-primary" data-search-type="attractions" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Attractions</a>
+                    <a class="btn btn-sm btn-outline-primary" data-search-type="hotels" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Accommodation</a>
+                    <a class="btn btn-sm btn-outline-primary" data-search-type="restaurants" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Restaurants</a>
+                </div>
+                <button type="button" class="btn btn-link mt-2" id="worldwideSearchBtn">Search worldwide here with a Google API key</button>
             </div>
         </div>
     </header>
@@ -70,7 +78,36 @@
                 <div class="row g-4" id="destinationsGrid"></div>
                 <div id="emptyResultsBox" class="text-center py-5 px-3 bg-white rounded-4 shadow-sm d-none"><h2 class="h4">No matching destinations found</h2><button class="btn btn-coral mt-2" id="emptyResetBtn">Show All Destinations</button></div>
             </div>
-            <div class="col-12 col-lg-5 order-1 order-lg-2"><div class="map-sticky-container"><div id="interactiveMap"></div><div class="map-mode-badge" id="mapEngineBadge"><i class="bi bi-geo-alt-fill text-warning me-1"></i> OpenStreetMap + Curated Places</div></div></div>
+            <div class="col-12 col-lg-5 order-1 order-lg-2">
+                <div class="map-sticky-container">
+                    <div id="interactiveMap"></div>
+                    <div class="map-mode-badge" id="mapEngineBadge"><i class="bi bi-geo-alt-fill text-warning me-1"></i> OpenStreetMap + Curated Places</div>
+                </div>
+                <section class="bg-white rounded-4 shadow-sm p-3 mt-3" aria-labelledby="nearbyHeading">
+                    <h2 class="h5 fw-bold" id="nearbyHeading">Explore nearby</h2>
+                    <p class="small text-muted" id="nearbyDestination">Choose a destination and select View on Map.</p>
+                    <div class="d-none mb-3" id="externalNearbySearch">
+                        <p class="small text-muted mb-2">Open results in Google Maps (no API key needed):</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-outline-primary" data-search-type="attractions" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Attractions</a>
+                            <a class="btn btn-sm btn-outline-primary" data-search-type="hotels" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Accommodation</a>
+                            <a class="btn btn-sm btn-outline-primary" data-search-type="restaurants" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Restaurants</a>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-2">To show results on this page, enable Google Places with your own API key:</p>
+                    <label class="form-label small fw-semibold" for="nearbyType">Places to find</label>
+                    <div class="d-flex gap-2">
+                        <select class="form-select" id="nearbyType">
+                            <option value="tourist_attraction">Attractions</option>
+                            <option value="lodging">Accommodation</option>
+                            <option value="restaurant">Restaurants</option>
+                        </select>
+                        <button class="btn btn-coral" type="button" id="nearbySearchBtn">Find</button>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0" id="nearbyStatus" role="status" aria-live="polite">Nearby search requires Google Maps and Places API (New).</p>
+                    <ul class="list-group list-group-flush mt-2" id="nearbyResults" aria-label="Nearby places"></ul>
+                </section>
+            </div>
         </div>
     </main>
 

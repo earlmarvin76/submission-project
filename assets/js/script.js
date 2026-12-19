@@ -3,8 +3,8 @@
          * Architecture:
          * 1. Curated Holiday Dataset with rich metadata (coordinates, attractions, weather, budget).
          * 2. Dual Mapping & Places Engine:
-         *    - Mode A (Default / Out-of-the-box): Leaflet + OpenStreetMap + Nominatim Geocoding API + Curated Data.
-         *    - Mode B (Google API Key Active): Live Google Maps JS API + Google Places Autocomplete + Places Details/Photos.
+         *    - Mode A (Default / Out-of-the-box): Leaflet + OpenStreetMap + Curated Data.
+         *    - Mode B (Google API Key Active): Google Maps and Places search.
          * 3. Persistent Wishlist managed via localStorage.
          */
 
@@ -199,8 +199,19 @@
             let leafletMarkers = {};
             let googleMap = null;
             let googleMarkers = [];
-            let googlePlacesService = null;
+            let googlePlaceClass = null;
+            let nearbyMarkers = [];
+            let nearbyDestination = null;
+            let nearbyRequestVersion = 0;
+            let worldwideRequestVersion = 0;
+            let mapLoadVersion = 0;
             let activeModalDestination = null;
+
+            function escapeHtml(value) {
+                return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                })[character]);
+            }
 
             // Bootstrap Toast Helper
             const toastEl = document.getElementById("appToast");
@@ -230,13 +241,26 @@
 
             // Initialize Leaflet (OpenStreetMap) Fallback Map
             function initLeafletMap() {
+                mapLoadVersion++;
                 isGoogleMapsActive = false;
+                googlePlaceClass = null;
+                worldwideRequestVersion++;
+                clearNearbyPlaces();
+                nearbyDestination = null;
+                $("#externalNearbySearch").addClass("d-none");
+                activeDestinations = activeDestinations.filter(destination => !destination.id.startsWith("gplace-"));
+                $("#nearbyDestination").text("Choose a destination and select View on Map.");
+                $("#nearbyStatus").text("Nearby search requires Google Maps and Places API (New).");
                 $("#apiStatusLabel").text("Demo Map Mode");
                 $("#mapEngineBadge").html('<i class="bi bi-geo-alt-fill text-warning me-1"></i> Interactive Map (OpenStreetMap + Curated Places)');
                 if ($("#interactiveMap").length === 0) return;
 
                 if (leafletMap) {
                     leafletMap.remove();
+                }
+                if (googleMap) {
+                    googleMap = null;
+                    $("#interactiveMap").empty();
                 }
                 leafletMarkerGroup = null;
 
@@ -270,7 +294,12 @@
 
             // Dynamically Load Google Maps + Places API when API Key is provided
             function loadGoogleMapsScript(apiKey) {
-                window.onGoogleMapsReady = function () {
+                const loadVersion = ++mapLoadVersion;
+                googlePlaceClass = null;
+                worldwideRequestVersion++;
+                clearNearbyPlaces();
+                window.onGoogleMapsReady = async function () {
+                    if (loadVersion !== mapLoadVersion) return;
                     isGoogleMapsActive = true;
                     $("#apiStatusLabel").text("Google Maps Active");
                     $("#mapEngineBadge").html('<i class="bi bi-google text-warning me-1"></i> Live Google Maps & Places API');
@@ -291,14 +320,22 @@
                         ]
                     });
 
-                    googlePlacesService = new google.maps.places.PlacesService(googleMap);
-                    initGooglePlacesAutocomplete();
                     renderDestinations();
-                    showToast("Google Maps & Places API connected!");
+                    try {
+                        const placesLibrary = await google.maps.importLibrary("places");
+                        if (loadVersion !== mapLoadVersion) return;
+                        googlePlaceClass = placesLibrary.Place;
+                        showToast("Google Maps & Places API connected!");
+                    } catch (error) {
+                        if (loadVersion !== mapLoadVersion) return;
+                        console.error("Could not load Google Places:", error);
+                        showToast("Google Maps loaded, but Places could not be loaded.");
+                    }
                 };
 
                 // Handle invalid API key auth failure gracefully
                 window.gm_authFailure = function () {
+                    if (loadVersion !== mapLoadVersion) return;
                     showToast("Invalid Google Maps API Key. Reverting to Demo Map Mode.");
                     localStorage.removeItem("wanderlust_google_api_key");
                     googleApiKey = "";
@@ -314,234 +351,114 @@
                 script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places&callback=onGoogleMapsReady`;
                 script.async = true;
                 script.defer = true;
+                script.onerror = function () {
+                    if (loadVersion !== mapLoadVersion) return;
+                    showToast("Google Maps could not be loaded. Using the demo map.");
+                    initLeafletMap();
+                    renderDestinations();
+                };
                 document.head.appendChild(script);
             }
 
-            // Setup Google Places Autocomplete on Hero Input
-            function initGooglePlacesAutocomplete() {
-                const input = document.getElementById("destinationSearchInput");
-                if (!input || !google.maps.places) return;
-                const autocomplete = new google.maps.places.Autocomplete(input, {
-                    types: ["(regions)"]
-                });
-
-                autocomplete.addListener("place_changed", function () {
-                    const place = autocomplete.getPlace();
-                    if (!place.geometry || !place.geometry.location) {
-                        return;
-                    }
-                    fetchGooglePlaceHolidayDetails(place);
-                });
-            }
-
-            // Fetch Live Google Place Details + Nearby Attractions when user selects a Google Place
-            function fetchGooglePlaceHolidayDetails(place) {
-                $("#loadingSpinner").removeClass("d-none");
-                const lat = place.geometry.location.lat();
-                const lng = place.geometry.location.lng();
-                const photoUrl = (place.photos && place.photos.length > 0)
-                    ? place.photos[0].getUrl({ maxWidth: 900 })
-                    : "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=900&q=80";
-
-                // Search nearby tourist attractions via Google Places Nearby Search
-                const request = {
-                    location: place.geometry.location,
-                    radius: 15000,
-                    type: "tourist_attraction"
-                };
-
-                googlePlacesService.nearbySearch(request, function (results, status) {
-                    $("#loadingSpinner").addClass("d-none");
-
-                    let attractionsList = [];
-                    if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-                        attractionsList = results.slice(0, 4).map(item => ({
-                            name: item.name,
-                            type: item.rating ? `Rated ${item.rating} ★ • Attraction` : "Top Local Attraction"
-                        }));
-                    } else {
-                        attractionsList = [
-                            { name: `${place.name} Historic Center`, type: "City Sightseeing" },
-                            { name: `${place.name} Scenic Viewpoint`, type: "Landmark" }
-                        ];
-                    }
-
-                    const newGoogleDest = {
-                        id: "gplace-" + (place.place_id || Date.now()),
-                        name: place.name,
-                        country: place.formatted_address || "Explore Destination",
-                        category: currentCategory !== "All" ? currentCategory : "Cities",
-                        lat: lat,
-                        lng: lng,
-                        rating: place.rating || 4.8,
-                        reviews: place.user_ratings_total || 850,
-                        budget: "$160 – $290 / day",
-                        bestTime: "Spring & Autumn",
-                        weather: "22°C • Seasonal Forecast",
-                        image: photoUrl,
-                        summary: `Discover ${place.name} (${place.formatted_address || ""}) with live Google Places insights, top-rated local attractions, and interactive map navigation.`,
-                        attractions: attractionsList
-                    };
-
-                    // Prepend if not already in list
-                    if (!activeDestinations.some(d => d.id === newGoogleDest.id)) {
-                        activeDestinations.unshift(newGoogleDest);
-                    }
-                    currentSearchQuery = "";
-                    renderDestinations();
-                    focusMapOnDestination(newGoogleDest);
-                    openDestinationModal(newGoogleDest);
-                });
-            }
-
-            // ==================================================================
-            // 4. NOMINATIM / OPENSTREETMAP LIVE SEARCH (WHEN IN DEMO MODE)
-            // ==================================================================
-            let searchDebounceTimer = null;
-            let searchRequestVersion = 0;
-
             function dismissSearchSuggestions() {
-                clearTimeout(searchDebounceTimer);
-                searchRequestVersion++;
+                worldwideRequestVersion++;
                 $("#customAutocompleteList").hide().empty();
             }
 
+            function updateExternalSearchLinks(container, destination) {
+                $(container).find("a[data-search-type]").each(function () {
+                    const type = $(this).data("search-type");
+                    const query = type === "city" ? destination : `${type} near ${destination}`;
+                    $(this).attr("href", window.WanderLustUtils.googleMapsSearchUrl(query));
+                });
+            }
+
             $("#destinationSearchInput").on("input", function () {
-                const query = $(this).val().trim();
-                currentSearchQuery = query;
+                currentSearchQuery = $(this).val().trim();
                 dismissSearchSuggestions();
-                const requestVersion = searchRequestVersion;
-
-                // If Google Maps Autocomplete is active, Google handles dropdown
-                if (isGoogleMapsActive) {
-                    renderDestinations();
-                    return;
-                }
-
-                if (query.length < 2) {
-                    renderDestinations();
-                    return;
-                }
-
-                // Filter curated matches immediately + query OpenStreetMap Nominatim for global cities
-                searchDebounceTimer = setTimeout(function () {
-                    const localMatches = curatedDestinations.filter(d =>
-                        d.name.toLowerCase().includes(query.toLowerCase()) ||
-                        d.country.toLowerCase().includes(query.toLowerCase())
-                    );
-
-                    $.ajax({
-                        url: "https://nominatim.openstreetmap.org/search",
-                        data: {
-                            q: query,
-                            format: "json",
-                            addressdetails: 1,
-                            limit: 5,
-                            featuretype: "city"
-                        },
-                        success: function (osmResults) {
-                            if (requestVersion === searchRequestVersion) {
-                                renderCustomAutocomplete(localMatches, osmResults);
-                            }
-                        },
-                        error: function () {
-                            if (requestVersion === searchRequestVersion) {
-                                renderCustomAutocomplete(localMatches, []);
-                            }
-                        }
-                    });
-                }, 300);
-
+                updateExternalSearchLinks("#externalCitySearch", currentSearchQuery);
                 renderDestinations();
             });
 
-            function renderCustomAutocomplete(localMatches, osmResults) {
-                const $list = $("#customAutocompleteList").empty();
+            $("#externalCitySearch a, #externalNearbySearch a").on("click", function (event) {
+                if ($(this).closest("#externalCitySearch").length && !$("#destinationSearchInput").val().trim()) {
+                    event.preventDefault();
+                    showToast("Enter a city before opening Google Maps.");
+                    $("#destinationSearchInput").trigger("focus");
+                } else if (this.href.length > 2048) {
+                    event.preventDefault();
+                    showToast("The search is too long. Enter a shorter city name.");
+                }
+            });
 
-                if (localMatches.length === 0 && osmResults.length === 0) {
-                    $list.hide();
+            $("#worldwideSearchBtn").on("click", async function () {
+                const query = $("#destinationSearchInput").val().trim();
+                if (!query) {
+                    showToast("Enter a city to search worldwide.");
                     return;
                 }
-
-                // Curated Featured Matches
-                localMatches.forEach(dest => {
-                    const $item = $(`
-                        <div class="autocomplete-item">
-                            <div>
-                                <div class="fw-bold"><i class="bi bi-stars text-warning me-2"></i>${dest.name}</div>
-                                <div class="small text-muted">${dest.country} • ${dest.category}</div>
-                            </div>
-                            <span class="badge bg-light text-dark border">Featured</span>
-                        </div>
-                    `);
-                    $item.on("click", function () {
-                        $("#destinationSearchInput").val(dest.name);
-                        currentSearchQuery = dest.name;
-                        dismissSearchSuggestions();
-                        renderDestinations();
-                        focusMapOnDestination(dest);
-                    });
-                    $list.append($item);
-                });
-
-                // Live OpenStreetMap Global Place Matches
-                osmResults.forEach(place => {
-                    const displayName = place.name || place.display_name.split(",")[0];
-                    const country = (place.address && place.address.country) ? place.address.country : place.display_name;
-                    const $item = $(`
-                        <div class="autocomplete-item">
-                            <div>
-                                <div class="fw-bold"><i class="bi bi-geo-alt text-primary me-2"></i>${displayName}</div>
-                                <div class="small text-muted text-truncate place-display-name">${place.display_name}</div>
-                            </div>
-                            <span class="badge bg-primary-subtle text-primary">Explore Place</span>
-                        </div>
-                    `);
-                    $item.on("click", function () {
-                        $("#destinationSearchInput").val(displayName);
-                        dismissSearchSuggestions();
-                        addAndFocusOsmDestination(displayName, country, parseFloat(place.lat), parseFloat(place.lon));
-                    });
-                    $list.append($item);
-                });
-
-                $list.show();
-            }
-
-            // Create a rich destination card dynamically when user picks a global city from Nominatim
-            function addAndFocusOsmDestination(cityName, countryName, lat, lng) {
-                const newId = "osm-" + cityName.toLowerCase().replace(/[^a-z0-9]/g, "-");
-                let existing = activeDestinations.find(d => d.id === newId);
-
-                if (!existing) {
-                    existing = {
-                        id: newId,
-                        name: cityName,
-                        country: countryName,
-                        category: currentCategory !== "All" ? currentCategory : "Cities",
-                        lat: lat,
-                        lng: lng,
-                        rating: 4.8,
-                        reviews: 1120,
-                        budget: "$150 – $270 / day",
-                        bestTime: "April – October",
-                        weather: "21°C • Partly Sunny",
-                        image: `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80`,
-                        summary: `Explore ${cityName} in ${countryName}. Discover historic districts, local culinary specialties, scenic viewpoints, and curated day excursions.`,
-                        attractions: [
-                            { name: `${cityName} Old Town & Central Square`, type: "Cultural Walk" },
-                            { name: `${cityName} Panoramic Lookout`, type: "Scenic Vista" },
-                            { name: `National Museum & Heritage Quarter`, type: "History & Art" },
-                            { name: `Local Artisan Food Market`, type: "Culinary Experience" }
-                        ]
-                    };
-                    activeDestinations.unshift(existing);
+                if (!googlePlaceClass || !isGoogleMapsActive) {
+                    showToast("Enable Google Maps and Places to search worldwide.");
+                    return;
                 }
+                dismissSearchSuggestions();
+                const requestVersion = worldwideRequestVersion;
+                $("#customAutocompleteList").text("Searching Google Places...").show();
+                try {
+                    const { places } = await googlePlaceClass.searchByText({
+                        textQuery: query,
+                        fields: ["id", "displayName", "formattedAddress", "location"],
+                        maxResultCount: 5
+                    });
+                    if (requestVersion !== worldwideRequestVersion) return;
+                    const $list = $("#customAutocompleteList").empty().show();
+                    const matches = places.filter(place => place.id && place.displayName && place.location);
+                    if (!matches.length) {
+                        $list.text("No places found. Try a different search.");
+                        return;
+                    }
+                    matches.forEach(place => {
+                        const $button = $('<button type="button" class="autocomplete-item w-100 text-start border-0 flex-column align-items-start"></button>');
+                        $button.append($("<strong></strong>").text(place.displayName));
+                        $button.append($('<span class="d-block small text-muted"></span>').text(place.formattedAddress || ""));
+                        $button.on("click", () => selectGoogleDestination(place));
+                        $list.append($button);
+                    });
+                    $list.append('<div class="small text-muted p-2">Results by Google Maps</div>');
+                } catch (error) {
+                    if (requestVersion !== worldwideRequestVersion) return;
+                    console.error("Google Places search failed:", error);
+                    $("#customAutocompleteList").text("Search failed. Check your API access and try again.").show();
+                }
+            });
 
-                currentSearchQuery = cityName;
+            function selectGoogleDestination(place) {
+                const id = "gplace-" + place.id.replace(/[^a-zA-Z0-9_-]/g, "");
+                let destination = activeDestinations.find(item => item.id === id);
+                if (!destination) {
+                    destination = {
+                        id,
+                        name: place.displayName,
+                        country: place.formattedAddress || "Location from Google Places",
+                        category: "Cities",
+                        lat: place.location.lat(),
+                        lng: place.location.lng(),
+                        image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80",
+                        summary: "Location provided by Google Places. The image is illustrative.",
+                        attractions: []
+                    };
+                    activeDestinations.unshift(destination);
+                }
+                $("#destinationSearchInput").val(destination.name);
+                updateExternalSearchLinks("#externalCitySearch", destination.name);
+                currentSearchQuery = destination.name;
+                currentCategory = "All";
+                $(".cat-pill").removeClass("active");
+                $('.cat-pill[data-category="All"]').addClass("active");
+                dismissSearchSuggestions();
                 renderDestinations();
-                focusMapOnDestination(existing);
-                openDestinationModal(existing);
+                focusMapOnDestination(destination);
+                openDestinationModal(destination);
             }
 
             // Hide autocomplete when clicking outside
@@ -587,39 +504,36 @@
 
                 visibleDestinations.forEach(dest => {
                     const isSaved = wishlist.some(item => item.id === dest.id);
+                    const id = escapeHtml(dest.id);
                     const cardHtml = `
                         <div class="col-12 col-md-6">
-                            <article class="destination-card" data-id="${dest.id}">
+                            <article class="destination-card" data-id="${id}">
                                 <div class="card-img-wrapper">
-                                    <img src="${dest.image}" alt="${dest.name}" onerror="this.src='https://placehold.co/800x500/0F4C5C/FFFFFF?text=${encodeURIComponent(dest.name)}'">
-                                    <span class="card-category-badge">${dest.category}</span>
-                                    <button class="btn-wishlist-float ${isSaved ? "saved" : ""}" data-id="${dest.id}" title="${isSaved ? "Remove from Wishlist" : "Save to Wishlist"}">
+                                    <img src="${escapeHtml(dest.image)}" alt="${escapeHtml(dest.id.startsWith("gplace-") ? "Illustrative travel image" : dest.name)}" onerror="this.onerror=null;this.src='assets/images/wanderlust-mark.svg'">
+                                    <span class="card-category-badge">${escapeHtml(dest.category)}</span>
+                                    <button class="btn-wishlist-float ${isSaved ? "saved" : ""}" data-id="${id}" title="${isSaved ? "Remove from Wishlist" : "Save to Wishlist"}">
                                         <i class="bi ${isSaved ? "bi-heart-fill" : "bi-heart"}"></i>
                                     </button>
                                 </div>
                                 <div class="p-3 p-xl-4 d-flex flex-column flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                        <h5 class="fw-bold mb-0">${dest.name}</h5>
-                                        <span class="rating-pill flex-shrink-0">
-                                            <i class="bi bi-star-fill text-warning me-1"></i>${dest.rating}
-                                        </span>
+                                        <h5 class="fw-bold mb-0">${escapeHtml(dest.name)}</h5>
                                     </div>
                                     <p class="text-muted small mb-2">
-                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>${dest.country}
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(dest.country)}
                                     </p>
                                     <p class="small text-secondary mb-3 flex-grow-1 destination-description">
-                                        ${dest.summary}
+                                        ${escapeHtml(dest.summary)}
                                     </p>
                                     <div class="d-flex align-items-center justify-content-between pt-2 border-top">
                                         <div>
-                                            <span class="text-muted d-block budget-label">EST. BUDGET</span>
-                                            <span class="fw-bold small text-primary-teal">${dest.budget}</span>
+                                            <span class="text-muted small">Check current travel costs</span>
                                         </div>
                                         <div class="d-flex gap-2">
-                                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 btn-pin-focus" data-id="${dest.id}" title="Locate on Map">
+                                            <button class="btn btn-sm btn-outline-secondary rounded-pill px-2 btn-pin-focus" data-id="${id}" title="Locate on Map">
                                                 <i class="bi bi-geo-alt"></i>
                                             </button>
-                                            <button class="btn btn-sm btn-coral px-3 btn-view-details" data-id="${dest.id}">
+                                            <button class="btn btn-sm btn-coral px-3 btn-view-details" data-id="${id}">
                                                 Explore
                                             </button>
                                         </div>
@@ -652,8 +566,8 @@
 
                         const infoWindow = new google.maps.InfoWindow({
                             content: `<div class="leaflet-popup-content">
-                                        <strong>${dest.name}</strong><br>
-                                        <span class="leaflet-popup-meta">${dest.country} • ★ ${dest.rating}</span>
+                                        <strong>${escapeHtml(dest.name)}</strong><br>
+                                        <span class="leaflet-popup-meta">${escapeHtml(dest.country)}</span>
                                       </div>`
                         });
 
@@ -703,15 +617,15 @@
                         } else {
                             marker.addTo(leafletMap);
                         }
-                        marker.bindTooltip(shortName, {
+                        marker.bindTooltip(escapeHtml(shortName), {
                             direction: "top",
                             offset: [0, -10],
                             opacity: 0.95
                         }).bindPopup(`
                                 <div class="text-center p-1">
-                                    <strong class="d-block">${dest.name}</strong>
-                                    <span class="small text-muted">${dest.country} • ★ ${dest.rating}</span><br>
-                                    <button class="btn btn-sm btn-coral mt-2 py-1 px-3 popup-explore-btn" data-id="${dest.id}">Details</button>
+                                    <strong class="d-block">${escapeHtml(dest.name)}</strong>
+                                    <span class="small text-muted">${escapeHtml(dest.country)}</span><br>
+                                    <button class="btn btn-sm btn-coral mt-2 py-1 px-3 popup-explore-btn" data-id="${escapeHtml(dest.id)}">Details</button>
                                 </div>
                             `);
 
@@ -728,6 +642,16 @@
             }
 
             function focusMapOnDestination(dest) {
+                if ($("#nearbyDestination").length) {
+                    clearNearbyPlaces();
+                    nearbyDestination = dest;
+                    $("#nearbyDestination").text(`Selected: ${dest.name}`);
+                    updateExternalSearchLinks("#externalNearbySearch", `${dest.name}, ${dest.country}`);
+                    $("#externalNearbySearch").removeClass("d-none");
+                    $("#nearbyStatus").text(isGoogleMapsActive
+                        ? "Choose a place type and select Find."
+                        : "Enable Google Maps and Places API (New) to search nearby.");
+                }
                 if (isGoogleMapsActive && googleMap) {
                     googleMap.panTo({ lat: dest.lat, lng: dest.lng });
                     googleMap.setZoom(11);
@@ -744,30 +668,111 @@
                 }
             }
 
+            function clearNearbyPlaces() {
+                nearbyRequestVersion++;
+                nearbyMarkers.forEach(marker => marker.setMap(null));
+                nearbyMarkers = [];
+                $("#nearbyResults").empty();
+            }
+
+            $("#nearbySearchBtn").on("click", async function () {
+                if (!nearbyDestination) {
+                    $("#nearbyStatus").text("Choose a destination and select View on Map first.");
+                    return;
+                }
+                if (!isGoogleMapsActive || !googlePlaceClass || !googleMap) {
+                    $("#nearbyStatus").text("Enable Google Maps and Places API (New) to search nearby.");
+                    return;
+                }
+                const type = $("#nearbyType").val();
+                if (!["tourist_attraction", "lodging", "restaurant"].includes(type)) {
+                    $("#nearbyStatus").text("Choose a valid place type.");
+                    return;
+                }
+                clearNearbyPlaces();
+                const requestVersion = nearbyRequestVersion;
+                const destination = nearbyDestination;
+                $("#nearbyStatus").text(`Searching near ${destination.name}...`);
+                try {
+                    const { places } = await googlePlaceClass.searchNearby({
+                        fields: ["displayName", "formattedAddress", "location"],
+                        locationRestriction: {
+                            center: { lat: destination.lat, lng: destination.lng },
+                            radius: 5000
+                        },
+                        includedTypes: [type],
+                        maxResultCount: 10
+                    });
+                    if (requestVersion !== nearbyRequestVersion) return;
+                    const matches = places.filter(place => place.displayName && place.location);
+                    if (!matches.length) {
+                        $("#nearbyStatus").text("No nearby places found. Try another category.");
+                        return;
+                    }
+                    const infoWindow = new google.maps.InfoWindow();
+                    matches.forEach((place, index) => {
+                        const marker = new google.maps.Marker({
+                            map: googleMap,
+                            position: place.location,
+                            title: place.displayName,
+                            label: String(index + 1)
+                        });
+                        const showPlace = () => {
+                            const content = document.createElement("div");
+                            content.textContent = place.displayName;
+                            infoWindow.setContent(content);
+                            infoWindow.open(googleMap, marker);
+                            googleMap.panTo(place.location);
+                        };
+                        marker.addListener("click", showPlace);
+                        nearbyMarkers.push(marker);
+                        const $button = $('<button type="button" class="list-group-item list-group-item-action"></button>');
+                        $button.append($("<strong></strong>").text(`${index + 1}. ${place.displayName}`));
+                        if (place.formattedAddress) {
+                            $button.append($('<span class="d-block small text-muted"></span>').text(place.formattedAddress));
+                        }
+                        $button.on("click", showPlace);
+                        $("#nearbyResults").append($("<li></li>").append($button));
+                    });
+                    googleMap.setCenter({ lat: destination.lat, lng: destination.lng });
+                    googleMap.setZoom(13);
+                    $("#nearbyStatus").text(`${matches.length} places within 5 km of ${destination.name}. Results by Google Maps.`);
+                } catch (error) {
+                    if (requestVersion !== nearbyRequestVersion) return;
+                    console.error("Google Places nearby search failed:", error);
+                    $("#nearbyStatus").text("Nearby search failed. Check your Google Places API access and try again.");
+                }
+            });
+
             // ==================================================================
             // 6. DESTINATION DETAIL MODAL
             // ==================================================================
             function openDestinationModal(dest) {
                 activeModalDestination = dest;
                 $("#modalHeroImg").attr("src", dest.image);
+                $("#modalHeroImg").attr("alt", dest.id.startsWith("gplace-") || dest.id.startsWith("osm-")
+                    ? "Illustrative travel image" : dest.name);
                 $("#modalCategoryBadge").text(dest.category);
                 $("#modalTitle").text(dest.name);
-                $("#modalLocation").html(`<i class="bi bi-geo-alt-fill me-1"></i>${dest.country}`);
-                $("#modalRating").text(dest.rating);
-                $("#modalReviewsCount").text(`(${dest.reviews.toLocaleString()} reviews)`);
+                $("#modalLocation").text(dest.country);
                 $("#modalDescription").text(dest.summary);
-                $("#modalBestTime").text(dest.bestTime);
-                $("#modalWeather").text(dest.weather);
-                $("#modalBudget").text(dest.budget);
+                $("#modalBestTime, #modalWeather, #modalBudget").text("Not available");
 
                 const $attrList = $("#modalAttractionsList").empty();
-                dest.attractions.forEach(attr => {
+                const attractions = dest.id.startsWith("gplace-") || dest.id.startsWith("osm-") || !Array.isArray(dest.attractions)
+                    ? [] : dest.attractions;
+                if (attractions.length) {
+                    $attrList.append('<p class="small text-muted">Featured ideas; check current details before travelling.</p>');
+                } else {
+                    $attrList.append('<p class="small text-muted">Use nearby search on the Destinations page to find current places.</p>');
+                }
+                attractions.forEach(attr => {
                     $attrList.append(`
                         <div class="col-12 col-md-6">
                             <div class="attraction-chip d-flex align-items-center justify-content-between">
                                 <div>
-                                    <div class="fw-bold small text-dark">${attr.name}</div>
-                                    <div class="text-muted attraction-type">${attr.type}</div>
+                                    <div class="fw-bold small text-dark">${escapeHtml(attr.name)}</div>
+                                    <div class="text-muted attraction-type">${escapeHtml(attr.type)}</div>
                                 </div>
                                 <i class="bi bi-arrow-up-right-circle text-primary fs-5"></i>
                             </div>
@@ -784,6 +789,12 @@
                 if (!activeModalDestination) return;
                 const isSaved = wishlist.some(item => item.id === activeModalDestination.id);
                 const $btn = $("#modalWishlistBtn");
+                const googleResult = activeModalDestination.id.startsWith("gplace-");
+                $btn.prop("disabled", googleResult && !isSaved);
+                $("#googleSaveNotice").remove();
+                if (googleResult && !isSaved) {
+                    $btn.before('<span class="small text-muted" id="googleSaveNotice">Google search results cannot be saved in this browser.</span>');
+                }
                 if (isSaved) {
                     $btn.html('<i class="bi bi-heart-fill me-1"></i> Saved in Wishlist');
                 } else {
@@ -799,6 +810,10 @@
                 if (!dest) return;
 
                 const index = wishlist.findIndex(item => item.id === destId);
+                if (index < 0 && dest.id.startsWith("gplace-")) {
+                    showToast("Google search results cannot be saved in this browser.");
+                    return;
+                }
                 if (index > -1) {
                     wishlist.splice(index, 1);
                     showToast(`Removed ${dest.name} from your wishlist.`);
@@ -834,20 +849,19 @@
                         <div class="card mb-3 border-0 shadow-sm rounded-4 overflow-hidden">
                             <div class="row g-0 align-items-center">
                                 <div class="col-4">
-                                    <img src="${item.image}" alt="${item.name}" class="img-fluid wishlist-image">
+                                    <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.id.startsWith("gplace-") || item.id.startsWith("osm-") ? "Illustrative travel image" : item.name)}" class="img-fluid wishlist-image">
                                 </div>
                                 <div class="col-8">
                                     <div class="card-body py-2 px-3">
                                         <div class="d-flex justify-content-between align-items-start">
-                                            <h6 class="fw-bold mb-0 small">${item.name}</h6>
-                                            <button class="btn btn-sm text-danger p-0 btn-remove-wishlist" data-id="${item.id}" title="Remove">
+                                            <h6 class="fw-bold mb-0 small">${escapeHtml(item.name)}</h6>
+                                            <button class="btn btn-sm text-danger p-0 btn-remove-wishlist" data-id="${escapeHtml(item.id)}" title="Remove">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
-                                        <div class="text-muted attraction-type">${item.country}</div>
+                                        <div class="text-muted attraction-type">${escapeHtml(item.country)}</div>
                                         <div class="d-flex justify-content-between align-items-center mt-1">
-                                            <span class="badge bg-light text-dark border wishlist-budget">${item.budget}</span>
-                                            <button class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold btn-wishlist-view text-primary-teal wishlist-view-link" data-id="${item.id}">
+                                            <button class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold btn-wishlist-view text-primary-teal wishlist-view-link" data-id="${escapeHtml(item.id)}">
                                                 View &rarr;
                                             </button>
                                         </div>
@@ -874,20 +888,20 @@
                 wishlist.forEach(item => {
                     $grid.append(`
                         <div class="col-12 col-md-6 col-lg-4">
-                            <article class="destination-card" data-id="${item.id}">
+                            <article class="destination-card" data-id="${escapeHtml(item.id)}">
                                 <div class="card-img-wrapper">
-                                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/800x500/0F4C5C/FFFFFF?text=${encodeURIComponent(item.name)}'">
-                                    <span class="card-category-badge">${item.category}</span>
-                                    <button class="btn-wishlist-float saved btn-remove-wishlist" data-id="${item.id}" title="Remove from Wishlist">
+                                    <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.id.startsWith("gplace-") || item.id.startsWith("osm-") ? "Illustrative travel image" : item.name)}" onerror="this.onerror=null;this.src='assets/images/wanderlust-mark.svg'">
+                                    <span class="card-category-badge">${escapeHtml(item.category)}</span>
+                                    <button class="btn-wishlist-float saved btn-remove-wishlist" data-id="${escapeHtml(item.id)}" title="Remove from Wishlist">
                                         <i class="bi bi-heart-fill"></i>
                                     </button>
                                 </div>
                                 <div class="p-3 p-xl-4 d-flex flex-column flex-grow-1">
-                                    <h5 class="fw-bold mb-1">${item.name}</h5>
-                                    <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${item.country}</p>
+                                    <h5 class="fw-bold mb-1">${escapeHtml(item.name)}</h5>
+                                    <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(item.country)}</p>
                                     <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                        <span class="fw-bold small text-primary-teal">${item.budget}</span>
-                                        <button class="btn btn-sm btn-coral px-3 btn-wishlist-view" data-id="${item.id}">View</button>
+                                        <span class="text-muted small">Check current travel costs</span>
+                                        <button class="btn btn-sm btn-coral px-3 btn-wishlist-view" data-id="${escapeHtml(item.id)}">View</button>
                                     </div>
                                 </div>
                             </article>
@@ -927,9 +941,15 @@
             // Reset Search & Filters
             $("#resetSearchBtn, #emptyResetBtn").on("click", function () {
                 $("#destinationSearchInput").val("");
+                updateExternalSearchLinks("#externalCitySearch", "");
                 dismissSearchSuggestions();
                 currentSearchQuery = "";
                 currentCategory = "All";
+                clearNearbyPlaces();
+                nearbyDestination = null;
+                $("#externalNearbySearch").addClass("d-none");
+                $("#nearbyDestination").text("Choose a destination and select View on Map.");
+                $("#nearbyStatus").text("Nearby search requires Google Maps and Places API (New).");
                 $(".cat-pill").removeClass("active");
                 $('.cat-pill[data-category="All"]').addClass("active");
                 renderDestinations();
@@ -1031,7 +1051,11 @@
                     googleApiKey = key;
                     localStorage.setItem("wanderlust_google_api_key", key);
                     if (modalInstance) modalInstance.hide();
-                    loadGoogleMapsScript(key);
+                    if ($("#interactiveMap").length) {
+                        loadGoogleMapsScript(key);
+                    } else {
+                        showToast("API key saved. Open Destinations to use Google Maps.");
+                    }
                 } else {
                     showToast("Please enter a valid Google Maps API key or click 'Use Demo Mode'.");
                 }

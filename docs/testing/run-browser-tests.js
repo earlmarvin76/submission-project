@@ -53,19 +53,8 @@ async function verifySearchControls(page) {
     const search = page.locator("#destinationSearchInput");
     const results = page.locator("#resultsCountText");
     const suggestions = page.locator("#customAutocompleteList");
-    const osmRoute = "**/nominatim.openstreetmap.org/search**";
-
-    await page.route(osmRoute, async route => {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        await route.fulfill({
-            json: [{ name: "Kyoto", display_name: "Kyoto, Japan", lat: "35", lon: "135" }]
-        });
-    });
-
     await page.locator('[data-category="Cultural"]').click();
-    const requestReceived = page.waitForRequest(osmRoute, { timeout: 10000 });
     await search.fill("Kyoto");
-    await requestReceived;
     await page.locator('#destinationSearchForm button[type="submit"]').click();
     assert.equal(await results.innerText(), "Showing 1 destination");
     assert.match(await page.locator("#destinationsGrid").innerText(), /Kyoto/);
@@ -103,7 +92,6 @@ async function verifySearchControls(page) {
     await page.locator("#emptyResetBtn").click();
     assert.equal(await search.inputValue(), "");
     assert.equal(await results.innerText(), "Showing 8 destinations");
-    await page.unroute(osmRoute);
 }
 
 (async () => {

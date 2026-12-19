@@ -4,18 +4,21 @@
 
 Wakanda is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
 
-The purpose is immediately visible in the page title, navigation and hero: users can find holiday ideas, open destination details and save them for later. The destination cards and matching/filtering tools are relevant to the audience because they reduce decision-making time and present budgets, weather, ratings and attractions in a consistent format.
+Users can explore holiday ideas, view curated attraction suggestions and save featured destinations for later. Without an API key, they can open worldwide city and nearby-place searches in Google Maps. A Google API key also enables those searches inside the site.
 
 The page provides:
 
 - separate Home, Destinations and Wishlist pages
 - destination category filtering
-- text search and autocomplete suggestions
-- destination cards with ratings, budgets, weather and attractions
+- text search of featured destinations and optional Google Places worldwide search
+- destination cards and curated attraction ideas
 - a destination detail modal
 - a persistent wishlist using browser local storage
 - Leaflet/OpenStreetMap demo map mode
 - optional Google Maps and Places integration
+- no-key Google Maps links for cities, attractions, accommodation and restaurants
+- nearby attractions, accommodation and restaurants with Google Places
+- a clearly labelled external travel-provider link
 
 ## User stories
 
@@ -41,14 +44,16 @@ The following stories describe user goals, interactions and measurable acceptanc
 - Search and category filters work together.
 - An unmatched search shows an empty-state message and reset action.
 - Reset clears the search and category filters and confirms the reset.
+- With Google Maps and Places enabled, Search worldwide returns Google Places matches to select.
+- Without a key, enter any city and open its map or nearby searches in Google Maps.
 
 ### US3: Compare practical destination information
 
-**As a traveller comparing options,** I want to view ratings, budgets, weather and attractions so that I can make a more informed decision.
+**As a traveller comparing options,** I want to view destination details and nearby attractions so that I can investigate my options.
 
-- Every card shows destination name, country, rating, budget and summary.
+- Every card shows a destination name, location and summary.
 - The Explore action opens the selected destination in a detail modal.
-- The modal shows best time to visit, average weather, budget and attraction highlights.
+- The modal lists curated attraction ideas where available. Weather, budget, ratings and travel times are not verified and are not presented as current facts.
 - Closing the modal returns the user to the same page and scroll position.
 
 ### US4: Save destinations for later
@@ -60,6 +65,7 @@ The following stories describe user goals, interactions and measurable acceptanc
 - Saved destinations appear on the Wishlist page.
 - Remove and clear actions update the page and badge immediately.
 - Wishlist data persists in browser `localStorage` after a refresh.
+- New Google Places search results cannot be saved to the wishlist; only curated destinations can be saved.
 
 ### US5: Explore destinations on a map
 
@@ -71,6 +77,9 @@ The following stories describe user goals, interactions and measurable acceptanc
 - A card's map action focuses and scrolls to the relevant location.
 - A marker or popup provides access to destination details.
 - Google Maps mode does not reset wishlist or filtering state.
+- With Google Places enabled, select View on Map, choose attractions, accommodation or restaurants, and select Find to show results within 5 km as numbered markers and a list.
+- Without a key, selecting a featured destination exposes links to nearby searches in Google Maps, which opens separately.
+- Search results are subject to Google Places availability and coverage; empty and failed searches are reported.
 
 ### US6: Use the site on any device
 
@@ -94,6 +103,7 @@ The following stories describe user goals, interactions and measurable acceptanc
 - Curated destination dataset
 - Category filters and live search filtering
 - Destination detail modal
+- Google Places nearby search and external TUI holiday link (not sponsored or affiliated)
 - Wishlist with add, remove and clear actions
 - Browser local-storage persistence
 - Loading, empty-result and toast feedback states
@@ -150,7 +160,7 @@ The mockups are verified browser captures of the implemented design. They are st
 - [Empty search state](docs/testing/screenshots/desktop-search-empty-success.png)
 - [Wishlist interaction state](docs/testing/screenshots/desktop-wishlist-success.png)
 
-Open the [Wakanda design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe. Existing screenshots and validation evidence were captured before the Wakanda rename and retain the previous branding.
+Open the [Wakanda design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe. Existing screenshots and validation evidence were captured before the Wakanda rename and nearby-search updates; they document an earlier version.
 
 The gallery also annotates three captured interaction states: [empty search](docs/testing/screenshots/state-empty-search.png), [destination details](docs/testing/screenshots/state-destination-modal.png), and [saved wishlist drawer](docs/testing/screenshots/state-wishlist-drawer.png). The numbered callouts and their explanations appear in the gallery, while the linked PNGs remain unmodified browser captures.
 
@@ -218,7 +228,11 @@ This is simulated data persistence rather than account-based storage. It is not 
 
 ### Map functionality
 
-Leaflet and OpenStreetMap operate as the working demo map. Google Maps and Places are optional integrations activated by a browser-local API key. Entering, saving or clearing a key changes the map mode immediately, but the key is not a backend-managed secret and is not suitable for production without restrictions and secure server configuration.
+Leaflet and OpenStreetMap operate as the working demo map with featured destinations. Google Maps and Places API (New) are optional integrations activated by a browser-local API key. On the Destinations page, use Search worldwide for Google results, or choose a destination, select View on Map and use the nearby controls. Google results are not stored in the wishlist; place information may be incomplete or out of date. Map data remains subject to each provider's terms and availability.
+
+No-key Google Maps links open a separate site or app rather than displaying results on Wakanda's map. Searches are performed by Google and are subject to its availability and privacy policy.
+
+The detail modal links to TUI's general holiday-destination page. This is not a sponsorship, affiliate link, destination-specific quote or booking; check the provider's current availability, prices and terms.
 
 ### Confirmation messages
 
@@ -235,6 +249,8 @@ npm run test:browser
 ```
 
 The runner captures Home, Destinations, Wishlist and 404 pages at desktop and mobile viewports. It also exercises category filtering, an empty search, and saving a destination. Captures are stored once in [docs/testing/screenshots](docs/testing/screenshots/) and reused as the mockup previews linked above.
+
+For the nearby and worldwide search checks, serve the repository locally and run `node docs/testing/places-browser-tests.js` (set `BASE_URL` if the server is not at `http://127.0.0.1:4173`). The tests mock Google Places; they do not prove a real key or Google Cloud configuration works.
 
 This is not a full manual, accessibility or Google Maps API test. Those checks still require separate review and, for Google Maps, a valid restricted API key.
 
@@ -370,12 +386,12 @@ The project does not contain a Google Maps API key. Demo mode uses Leaflet and O
 To enable Google Maps:
 
 1. Create or select a Google Cloud project.
-2. Enable Maps JavaScript API and Places API.
+2. Enable Maps JavaScript API and Places API (New), and configure billing.
 3. Create a browser API key.
 4. Restrict it to the required APIs and website domains.
 5. Enter the key in the application's settings modal.
 
-The key is stored in local storage only for this demo. Production deployments should use secure backend key management and appropriate restrictions.
+The key is stored in local storage only for this demo. Restrict browser keys by HTTP referrer and API; they are visible to users and must not be treated as secrets. Google requests may incur charges. A real-key integration test and review of Google's terms are required before production.
 
 ## Technologies
 

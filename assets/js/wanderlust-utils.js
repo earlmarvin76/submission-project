@@ -43,10 +43,15 @@
         return `${count} destination${count === 1 ? "" : "s"}`;
     }
 
+    function googleMapsSearchUrl(query) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
     return {
         normalizeText,
         filterDestinations,
         toggleWishlistId,
-        formatDestinationCount
+        formatDestinationCount,
+        googleMapsSearchUrl
     };
 });

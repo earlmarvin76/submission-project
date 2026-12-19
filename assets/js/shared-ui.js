@@ -65,4 +65,15 @@
             </div>
         </footer>
     `;
+
+    const detailBody = document.querySelector("#destinationDetailModal .modal-body");
+    if (detailBody) {
+        detailBody.insertAdjacentHTML("beforeend", `
+            <section class="border-top mt-4 pt-3" aria-labelledby="packageHeading">
+                <h3 class="h5 fw-bold" id="packageHeading">Explore travel packages</h3>
+                <p class="small text-muted">Browse providers independently. These links are not sponsored or affiliate links; packages, prices and availability are set by the provider.</p>
+                <a class="btn btn-outline-primary rounded-pill" href="https://www.tui.co.uk/destinations/holiday-destinations" target="_blank" rel="noopener noreferrer">Browse TUI holidays <span class="visually-hidden">(opens in a new tab)</span></a>
+            </section>
+        `);
+    }
 })();
