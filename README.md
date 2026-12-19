@@ -118,55 +118,38 @@ The design uses a focused travel-agency visual identity rather than decorative e
 - **Spacing:** Bootstrap spacing utilities and consistent card, modal and panel radius values create predictable grouping without excessive ornament.
 - **Navigation:** One shared navigation component provides direct access to Home, Destinations and Wishlist. Duplicate links or actions are avoided where the same destination already has a dedicated page.
 - **Generic content:** Labels and copy describe the actual travel functionality. Decorative text and unrelated AI-generated filler are not used.
-- **Original assets:** Original wireframes and mock-ups must be placed in `docs/wireframes/` and `docs/mockups/` and linked below before the design is described as fully evidenced.
+- **Original assets:** Original wireframes and implemented-page mock-ups are stored in `docs/wireframes/` and `docs/mockups/` and linked below.
 
 ### Wireframes
 
-Wireframe assets will be stored in [docs/wireframes](docs/wireframes/). The intended page structure is:
+Original, scalable wireframes are available in [docs/wireframes](docs/wireframes/):
 
-```text
-Shared Navigation
---------------------------------------------------
-| Home | Destinations | Wishlist    Map Settings | Wishlist |
---------------------------------------------------
+- [Desktop Home](docs/wireframes/desktop-home.svg)
+- [Desktop Destinations](docs/wireframes/desktop-destinations.svg)
+- [Desktop Wishlist](docs/wireframes/desktop-wishlist.svg)
+- [Mobile Home](docs/wireframes/mobile-home.svg)
+- [Mobile Destinations](docs/wireframes/mobile-destinations.svg)
+- [Mobile Wishlist](docs/wireframes/mobile-wishlist.svg)
 
-Home Page
---------------------------------------------------
-| Hero section                                      |
-| Three featured destination cards                  |
-| Links to Destinations and Wishlist                 |
---------------------------------------------------
-
-Destinations Page
---------------------------------------------------
-| Search box                                         |
-| Category filters                                   |
-| Destination cards             | Sticky map           |
---------------------------------------------------
-
-Wishlist Page
---------------------------------------------------
-| Saved destination cards                            |
-| Empty-wishlist call to action                      |
-| Destination detail modal                           |
---------------------------------------------------
-
-Shared Destination Modal | Wishlist Offcanvas | Toast | Footer
-```
-
-> No finished wireframe image is stored in the repository yet. Add the desktop and mobile wireframe exports to `docs/wireframes/` and replace this placeholder link with direct screenshots or SVG links.
+The wireframes establish the shared navigation, page hierarchy, search and filter controls, destination-card areas, responsive map placement and saved-place collection.
 
 ### Mockups
 
-Mockups will be stored in [docs/mockups](docs/mockups/). Final mockups should show desktop and mobile layouts for:
+The mockups are verified browser captures of the implemented design, stored in [docs/mockups](docs/mockups/):
 
-- default demo map mode
-- search results
-- destination detail modal
-- wishlist drawer
-- empty search state
+- [Desktop Home](docs/mockups/desktop-home.png)
+- [Desktop Destinations](docs/mockups/desktop-destinations.png)
+- [Desktop Wishlist](docs/mockups/desktop-wishlist.png)
+- [Mobile Home](docs/mockups/mobile-home.png)
+- [Mobile Destinations](docs/mockups/mobile-destinations.png)
+- [Mobile Wishlist](docs/mockups/mobile-wishlist.png)
+- [Destination search results](docs/mockups/desktop-search-results.png)
+- [Empty search state](docs/mockups/desktop-empty-search.png)
+- [Wishlist interaction state](docs/mockups/desktop-wishlist-state.png)
 
-> The mockup assets are pending. They must not be represented as finished evidence until the final designs are available.
+Additional interaction states are retained in [docs/testing/screenshots](docs/testing/screenshots), including category filtering, empty search results, wishlist success, 404 pages and responsive variants.
+
+Open the [WanderLust design gallery](docs/design-gallery.html) to browse every wireframe and mockup, or view the live implementation in a page-embedded iframe.
 
 ## Duplication and navigation review
 
@@ -218,9 +201,17 @@ On narrow screens, the map becomes a normal in-page panel rather than sticky, th
 
 ## Iframes
 
-The current implementation does not embed an iframe. The map is rendered with Leaflet using JavaScript and OpenStreetMap tiles; Google Maps is also loaded as a JavaScript SDK when a valid key is entered.
+The [design gallery](docs/design-gallery.html) embeds the deployed WanderLust Home page in an iframe with a descriptive title and lazy loading. The embedded implementation is the live GitHub Pages URL:
 
-If an iframe is added in a future deployment, document the provider, purpose, URL, title attribute, loading behaviour and browser test result here.
+```html
+<iframe
+    src="https://earlmarvin76.github.io/submission-project/index.html"
+    title="Live WanderLust Home page"
+    loading="lazy">
+</iframe>
+```
+
+The destination map itself is not an iframe. It uses Leaflet and OpenStreetMap JavaScript assets by default; Google Maps is loaded through its JavaScript SDK when a valid API key is entered.
 
 ## Functionality and simulated features
 
@@ -530,8 +521,9 @@ submission-project/
 │   │   └── script.js
 │   └── images/
 └── docs/
-    ├── wireframes/
-    ├── mockups/
+    ├── design-gallery.html
+    ├── wireframes/          # Desktop and mobile SVG wireframes
+    ├── mockups/             # Desktop/mobile and interaction-state PNGs
     ├── testing/
     │   └── screenshots/
     └── validation/
@@ -540,7 +532,7 @@ submission-project/
 ## Repository
 
 - Repository: [earlmarvin76/submission-project](https://github.com/earlmarvin76/submission-project)
-- Live site: pending GitHub Pages publication
+- Live site: [WanderLust on GitHub Pages](https://earlmarvin76.github.io/submission-project/)
 
 ## Credits
 
@@ -598,9 +590,7 @@ The main lesson was to use AI to accelerate analysis and draft work while retain
 
 ### What I would improve
 
-- complete and link real wireframe and mockup assets
-- add Jest unit tests
-- add automated browser tests
+- add more annotated interaction-state mockups
 - add final W3C HTML and CSS evidence
 - add 404 and responsive screenshots
 - improve API-key security for production

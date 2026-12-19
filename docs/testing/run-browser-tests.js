@@ -21,13 +21,6 @@ async function capturePage(page, name) {
     });
     const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await desktop.newPage();
-    await page.route("**/*", route => {
-        if (route.request().url().startsWith(baseUrl)) {
-            route.continue();
-        } else {
-            route.abort();
-        }
-    });
     const consoleErrors = [];
     page.on("console", message => {
         if (message.type() === "error") consoleErrors.push(message.text());
@@ -68,13 +61,6 @@ async function capturePage(page, name) {
 
     const mobile = await browser.newContext({ viewport: { width: 375, height: 812 } });
     const mobilePage = await mobile.newPage();
-    await mobilePage.route("**/*", route => {
-        if (route.request().url().startsWith(baseUrl)) {
-            route.continue();
-        } else {
-            route.abort();
-        }
-    });
     for (const name of ["index.html", "destinations.html", "wishlist.html", "404.html"]) {
         await mobilePage.goto(`${baseUrl}/${name}`, { waitUntil: "domcontentloaded", timeout: 30000 });
         await mobilePage.waitForTimeout(1500);

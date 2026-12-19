@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WanderLust Design Gallery</title>
+  <style>
+    :root { --teal:#0F4C5C; --navy:#1B4965; --coral:#E36414; --sand:#FAF3DD; --offwhite:#F8F9FA; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,sans-serif; color:#1D2D35; background:var(--offwhite); }
+    header { padding:28px 5vw; color:white; background:linear-gradient(135deg,var(--teal),var(--navy)); }
+    header h1 { margin:0 0 8px; }
+    main { width:min(1500px,90vw); margin:auto; padding:32px 0 64px; }
+    h2 { margin:40px 0 16px; color:var(--teal); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; }
+    .card { overflow:hidden; border:1px solid #dbe4e5; border-radius:16px; background:white; box-shadow:0 10px 30px rgba(15,76,92,.08); }
+    .card img { display:block; width:100%; height:auto; background:#e8eeee; }
+    .card .label { display:flex; justify-content:space-between; gap:12px; padding:14px 16px; font-weight:700; }
+    .card a { color:var(--coral); }
+    .preview { height:720px; border:1px solid #dbe4e5; border-radius:16px; overflow:hidden; background:white; }
+    .preview iframe { width:100%; height:100%; border:0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WanderLust Design Gallery</h1>
+    <p>Wireframes, verified mockups and live implementation previews</p>
+  </header>
+  <main>
+    <h2>Desktop wireframes</h2>
+    <div class="grid">
+      <article class="card"><img src="wireframes/desktop-home.svg" alt="Desktop Home wireframe"><div class="label"><span>Home</span><a href="wireframes/desktop-home.svg">Open SVG</a></div></article>
+      <article class="card"><img src="wireframes/desktop-destinations.svg" alt="Desktop Destinations wireframe"><div class="label"><span>Destinations</span><a href="wireframes/desktop-destinations.svg">Open SVG</a></div></article>
+      <article class="card"><img src="wireframes/desktop-wishlist.svg" alt="Desktop Wishlist wireframe"><div class="label"><span>Wishlist</span><a href="wireframes/desktop-wishlist.svg">Open SVG</a></div></article>
+    </div>
+
+    <h2>Mobile wireframes</h2>
+    <div class="grid">
+      <article class="card"><img src="wireframes/mobile-home.svg" alt="Mobile Home wireframe"><div class="label"><span>Home</span><a href="wireframes/mobile-home.svg">Open SVG</a></div></article>
+      <article class="card"><img src="wireframes/mobile-destinations.svg" alt="Mobile Destinations wireframe"><div class="label"><span>Destinations</span><a href="wireframes/mobile-destinations.svg">Open SVG</a></div></article>
+      <article class="card"><img src="wireframes/mobile-wishlist.svg" alt="Mobile Wishlist wireframe"><div class="label"><span>Wishlist</span><a href="wireframes/mobile-wishlist.svg">Open SVG</a></div></article>
+    </div>
+
+    <h2>Verified desktop mockups</h2>
+    <div class="grid">
+      <article class="card"><img src="mockups/desktop-home.png" alt="Desktop Home mockup"><div class="label"><span>Home</span><a href="mockups/desktop-home.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/desktop-destinations.png" alt="Desktop Destinations mockup"><div class="label"><span>Destinations</span><a href="mockups/desktop-destinations.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/desktop-wishlist.png" alt="Desktop Wishlist mockup"><div class="label"><span>Wishlist</span><a href="mockups/desktop-wishlist.png">Open PNG</a></div></article>
+    </div>
+
+    <h2>Verified mobile mockups</h2>
+    <div class="grid">
+      <article class="card"><img src="mockups/mobile-home.png" alt="Mobile Home mockup"><div class="label"><span>Home</span><a href="mockups/mobile-home.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/mobile-destinations.png" alt="Mobile Destinations mockup"><div class="label"><span>Destinations</span><a href="mockups/mobile-destinations.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/mobile-wishlist.png" alt="Mobile Wishlist mockup"><div class="label"><span>Wishlist</span><a href="mockups/mobile-wishlist.png">Open PNG</a></div></article>
+    </div>
+
+    <h2>Interaction-state mockups</h2>
+    <div class="grid">
+      <article class="card"><img src="mockups/desktop-search-results.png" alt="Category search results mockup"><div class="label"><span>Search results</span><a href="mockups/desktop-search-results.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/desktop-empty-search.png" alt="Empty search state mockup"><div class="label"><span>Empty search</span><a href="mockups/desktop-empty-search.png">Open PNG</a></div></article>
+      <article class="card"><img src="mockups/desktop-wishlist-state.png" alt="Wishlist success state mockup"><div class="label"><span>Wishlist state</span><a href="mockups/desktop-wishlist-state.png">Open PNG</a></div></article>
+    </div>
+
+    <h2>Live implementation iframe</h2>
+    <div class="preview">
+      <iframe src="https://earlmarvin76.github.io/submission-project/index.html" title="Live WanderLust Home page" loading="lazy"></iframe>
+    </div>
+  </main>
+</body>
+</html>
