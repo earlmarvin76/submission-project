@@ -362,23 +362,43 @@
 
         /* Custom Leaflet Marker Pin */
         .custom-div-pin {
+            display: block;
+            width: 18px;
+            height: 18px;
             background: var(--accent-coral);
-            color: #FFFFFF;
-            border: 2.5px solid #FFFFFF;
-            border-radius: 50px;
-            padding: 3px 10px;
-            font-weight: 700;
-            font-size: 12px;
-            white-space: nowrap;
+            border: 3px solid #FFFFFF;
+            border-radius: 50%;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-            text-align: center;
-            transition: transform 0.2s ease, background 0.2s ease;
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
 
         .custom-div-pin:hover, .custom-div-pin.active-pin {
             background: var(--primary-teal);
-            transform: scale(1.15);
+            transform: scale(1.3);
             z-index: 1000 !important;
+        }
+
+        .map-cluster-icon {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+            background: var(--primary-teal);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+            color: #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .leaflet-tooltip {
+            border: 0;
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.35rem 0.6rem;
         }
 
         /* MODAL & DETAIL STYLING */

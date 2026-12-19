@@ -35,11 +35,12 @@ The following stories describe user goals, interactions and measurable acceptanc
 
 **As a trip planner,** I want to search by destination name or country so that I can locate a place without manually reading every card.
 
-- Search text is applied through the Explore control.
+- Results filter as text is entered; Explore displays the matching results.
 - Matching is not case-sensitive.
 - Name, country and category text can contribute to a match.
 - Search and category filters work together.
 - An unmatched search shows an empty-state message and reset action.
+- Reset clears the search and category filters and confirms the reset.
 
 ### US3: Compare practical destination information
 

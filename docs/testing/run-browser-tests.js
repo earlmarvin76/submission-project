@@ -1,4 +1,5 @@
 const { chromium } = require("playwright");
+const assert = require("assert").strict;
 const fs = require("fs");
 const path = require("path");
 
@@ -11,6 +12,81 @@ async function capturePage(page, name) {
         fullPage: false,
         timeout: 30000
     });
+}
+
+async function verifyMapMarkerUsability(page) {
+    const cluster = page.locator("#interactiveMap .map-cluster-icon").first();
+    await cluster.waitFor({ state: "visible", timeout: 10000 });
+    const clusterSize = await cluster.evaluate(element => ({
+        width: element.getBoundingClientRect().width,
+        height: element.getBoundingClientRect().height
+    }));
+    if (clusterSize.width > 36 || clusterSize.height > 36) {
+        throw new Error(`Map cluster marker is too large (${clusterSize.width}x${clusterSize.height}px).`);
+    }
+
+    const firstMarker = page.locator("#interactiveMap .leaflet-marker-icon:not(.map-cluster-icon)").first();
+    await firstMarker.waitFor({ state: "visible", timeout: 10000 });
+
+    const size = await firstMarker.evaluate(element => ({
+        width: element.getBoundingClientRect().width,
+        height: element.getBoundingClientRect().height
+    }));
+    if (size.width > 24 || size.height > 24) {
+        throw new Error(`Map marker is too large (${size.width}x${size.height}px).`);
+    }
+
+    if (await page.locator("#interactiveMap .leaflet-tooltip").count() > 0) {
+        throw new Error("Map city labels should not be permanently visible.");
+    }
+
+    await firstMarker.hover();
+    const tooltip = page.locator("#interactiveMap .leaflet-tooltip");
+    await tooltip.waitFor({ state: "visible", timeout: 5000 });
+    if (!(await tooltip.innerText()).trim()) {
+        throw new Error("Hovering a map marker should reveal its city name.");
+    }
+    await page.mouse.move(0, 0);
+}
+
+async function verifySearchControls(page) {
+    const search = page.locator("#destinationSearchInput");
+    const results = page.locator("#resultsCountText");
+    const suggestions = page.locator("#customAutocompleteList");
+    const osmRoute = "**/nominatim.openstreetmap.org/search**";
+
+    await page.route(osmRoute, async route => {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await route.fulfill({
+            json: [{ name: "Kyoto", display_name: "Kyoto, Japan", lat: "35", lon: "135" }]
+        });
+    });
+
+    await page.locator('[data-category="Cultural"]').click();
+    const requestReceived = page.waitForRequest(osmRoute, { timeout: 10000 });
+    await search.fill("Kyoto");
+    await requestReceived;
+    await page.locator('#destinationSearchForm button[type="submit"]').click();
+    assert.equal(await results.innerText(), "Showing 1 destination");
+    assert.match(await page.locator("#destinationsGrid").innerText(), /Kyoto/);
+    await page.waitForFunction(() => window.scrollY > 100, null, { timeout: 5000 });
+
+    await page.locator("#resetSearchBtn").click();
+    assert.equal(await search.inputValue(), "");
+    assert.equal(await results.innerText(), "Showing 8 destinations");
+    assert.equal(await page.locator('.cat-pill[data-category="All"]').evaluate(element => element.classList.contains("active")), true);
+    assert.equal(await page.locator("#appToastMessage").innerText(), "Search and filters reset.");
+    await page.waitForTimeout(1200);
+    assert.equal(await suggestions.isVisible(), false);
+
+    await search.fill("no-such-destination");
+    await page.locator('#destinationSearchForm button[type="submit"]').click();
+    assert.equal(await results.innerText(), "Showing 0 destinations");
+    assert.equal(await page.locator("#emptyResultsBox").isVisible(), true);
+    await page.locator("#emptyResetBtn").click();
+    assert.equal(await search.inputValue(), "");
+    assert.equal(await results.innerText(), "Showing 8 destinations");
+    await page.unroute(osmRoute);
 }
 
 (async () => {
@@ -29,7 +105,9 @@ async function capturePage(page, name) {
     for (const name of ["index.html", "destinations.html", "wishlist.html", "404.html"]) {
         await page.goto(`${baseUrl}/${name}`, { waitUntil: "domcontentloaded", timeout: 30000 });
         await page.waitForTimeout(1500);
+        if (name === "destinations.html") await verifyMapMarkerUsability(page);
         await capturePage(page, `desktop-${name.replace(".html", "")}.png`);
+        if (name === "destinations.html") await verifySearchControls(page);
     }
 
     await page.goto(`${baseUrl}/destinations.html`, { waitUntil: "domcontentloaded", timeout: 30000 });

@@ -195,6 +195,7 @@
             // Map & Markers references
             let isGoogleMapsActive = false;
             let leafletMap = null;
+            let leafletMarkerGroup = null;
             let leafletMarkers = {};
             let googleMap = null;
             let googleMarkers = [];
@@ -237,12 +238,29 @@
                 if (leafletMap) {
                     leafletMap.remove();
                 }
+                leafletMarkerGroup = null;
 
                 leafletMap = L.map("interactiveMap", {
                     center: [28.0, 12.0],
                     zoom: 2,
+                    maxZoom: 18,
                     scrollWheelZoom: true
                 });
+
+                if (typeof L.markerClusterGroup === "function") {
+                    leafletMarkerGroup = L.markerClusterGroup({
+                        maxClusterRadius: 42,
+                        showCoverageOnHover: false,
+                        zoomToBoundsOnClick: true,
+                        spiderfyOnMaxZoom: true,
+                        iconCreateFunction: cluster => L.divIcon({
+                            className: "map-cluster-icon",
+                            html: `<span aria-hidden="true">${cluster.getChildCount()}</span>`,
+                            iconSize: [32, 32]
+                        })
+                    });
+                    leafletMap.addLayer(leafletMarkerGroup);
+                }
 
                 L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
@@ -380,10 +398,19 @@
             // 4. NOMINATIM / OPENSTREETMAP LIVE SEARCH (WHEN IN DEMO MODE)
             // ==================================================================
             let searchDebounceTimer = null;
+            let searchRequestVersion = 0;
+
+            function dismissSearchSuggestions() {
+                clearTimeout(searchDebounceTimer);
+                searchRequestVersion++;
+                $("#customAutocompleteList").hide().empty();
+            }
 
             $("#destinationSearchInput").on("input", function () {
                 const query = $(this).val().trim();
                 currentSearchQuery = query;
+                dismissSearchSuggestions();
+                const requestVersion = searchRequestVersion;
 
                 // If Google Maps Autocomplete is active, Google handles dropdown
                 if (isGoogleMapsActive) {
@@ -391,9 +418,7 @@
                     return;
                 }
 
-                clearTimeout(searchDebounceTimer);
                 if (query.length < 2) {
-                    $("#customAutocompleteList").hide().empty();
                     renderDestinations();
                     return;
                 }
@@ -415,10 +440,14 @@
                             featuretype: "city"
                         },
                         success: function (osmResults) {
-                            renderCustomAutocomplete(localMatches, osmResults);
+                            if (requestVersion === searchRequestVersion) {
+                                renderCustomAutocomplete(localMatches, osmResults);
+                            }
                         },
                         error: function () {
-                            renderCustomAutocomplete(localMatches, []);
+                            if (requestVersion === searchRequestVersion) {
+                                renderCustomAutocomplete(localMatches, []);
+                            }
                         }
                     });
                 }, 300);
@@ -448,7 +477,7 @@
                     $item.on("click", function () {
                         $("#destinationSearchInput").val(dest.name);
                         currentSearchQuery = dest.name;
-                        $list.hide();
+                        dismissSearchSuggestions();
                         renderDestinations();
                         focusMapOnDestination(dest);
                     });
@@ -470,7 +499,7 @@
                     `);
                     $item.on("click", function () {
                         $("#destinationSearchInput").val(displayName);
-                        $list.hide();
+                        dismissSearchSuggestions();
                         addAndFocusOsmDestination(displayName, country, parseFloat(place.lat), parseFloat(place.lon));
                     });
                     $list.append($item);
@@ -517,8 +546,8 @@
 
             // Hide autocomplete when clicking outside
             $(document).on("click", function (e) {
-                if (!$(e.target).closest(".search-input-group").length) {
-                    $("#customAutocompleteList").hide();
+                if (!$(e.target).closest(".search-box-wrapper").length) {
+                    dismissSearchSuggestions();
                 }
             });
 
@@ -644,21 +673,41 @@
                         googleMap.fitBounds(bounds);
                     }
                 } else if (leafletMap) {
-                    Object.values(leafletMarkers).forEach(m => leafletMap.removeLayer(m));
+                    Object.values(leafletMarkers).forEach(marker => {
+                        if (leafletMarkerGroup) {
+                            leafletMarkerGroup.removeLayer(marker);
+                        } else {
+                            leafletMap.removeLayer(marker);
+                        }
+                    });
                     leafletMarkers = {};
                     const latLngs = [];
 
                     destinations.forEach(dest => {
+                        const shortName = dest.name.split("&")[0].trim();
                         const customIcon = L.divIcon({
                             className: "custom-leaflet-wrapper",
-                            html: `<div class="custom-div-pin" id="pin-${dest.id}">${dest.name.split("&")[0].trim()}</div>`,
-                            iconSize: [110, 28],
-                            iconAnchor: [55, 14]
+                            html: `<span class="custom-div-pin" id="pin-${dest.id}" aria-hidden="true"></span>`,
+                            iconSize: [18, 18],
+                            iconAnchor: [9, 9]
                         });
 
-                        const marker = L.marker([dest.lat, dest.lng], { icon: customIcon })
-                            .addTo(leafletMap)
-                            .bindPopup(`
+                        const marker = L.marker([dest.lat, dest.lng], {
+                            icon: customIcon,
+                            title: dest.name,
+                            alt: dest.name,
+                            riseOnHover: true
+                        });
+                        if (leafletMarkerGroup) {
+                            leafletMarkerGroup.addLayer(marker);
+                        } else {
+                            marker.addTo(leafletMap);
+                        }
+                        marker.bindTooltip(shortName, {
+                            direction: "top",
+                            offset: [0, -10],
+                            opacity: 0.95
+                        }).bindPopup(`
                                 <div class="text-center p-1">
                                     <strong class="d-block">${dest.name}</strong>
                                     <span class="small text-muted">${dest.country} • ★ ${dest.rating}</span><br>
@@ -683,10 +732,14 @@
                     googleMap.panTo({ lat: dest.lat, lng: dest.lng });
                     googleMap.setZoom(11);
                 } else if (leafletMap) {
-                    leafletMap.flyTo([dest.lat, dest.lng], 9, { duration: 1.2 });
                     const marker = leafletMarkers[dest.id];
                     if (marker) {
-                        setTimeout(() => marker.openPopup(), 600);
+                        if (leafletMarkerGroup) {
+                            leafletMarkerGroup.zoomToShowLayer(marker, () => marker.openPopup());
+                        } else {
+                            leafletMap.flyTo([dest.lat, dest.lng], 9, { duration: 1.2 });
+                            setTimeout(() => marker.openPopup(), 600);
+                        }
                     }
                 }
             }
@@ -858,20 +911,29 @@
             // Search Form Submit
             $("#destinationSearchForm").on("submit", function (e) {
                 e.preventDefault();
-                $("#customAutocompleteList").hide();
+                dismissSearchSuggestions();
                 currentSearchQuery = $("#destinationSearchInput").val().trim();
                 renderDestinations();
+                const results = document.getElementById("destinationResults");
+                const navigation = document.querySelector(".navbar-travel");
+                const categories = document.querySelector(".category-bar");
+                if (results && navigation && categories) {
+                    const top = results.getBoundingClientRect().top + window.scrollY -
+                        navigation.offsetHeight - categories.offsetHeight - 16;
+                    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+                }
             });
 
             // Reset Search & Filters
             $("#resetSearchBtn, #emptyResetBtn").on("click", function () {
                 $("#destinationSearchInput").val("");
-                $("#customAutocompleteList").hide();
+                dismissSearchSuggestions();
                 currentSearchQuery = "";
                 currentCategory = "All";
                 $(".cat-pill").removeClass("active");
                 $('.cat-pill[data-category="All"]').addClass("active");
                 renderDestinations();
+                showToast("Search and filters reset.");
             });
 
             // Card Hover -> Highlight Map Pin
