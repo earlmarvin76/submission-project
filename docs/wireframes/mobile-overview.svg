@@ -21,37 +21,37 @@
   <text x="70" y="132" class="heading">01 / Home</text>
   <rect x="60" y="150" width="390" height="750" rx="18" class="phone"/>
   <rect x="72" y="164" width="366" height="55" rx="8" class="block"/>
-  <text x="88" y="198" class="label">W  WanderLust</text><text x="398" y="198" class="label">☰</text>
+  <text x="88" y="198" class="label">W  Wakanda</text><text x="398" y="198" class="label">☰</text>
   <rect x="72" y="230" width="366" height="195" rx="8" class="block"/>
   <text x="255" y="270" text-anchor="middle" class="label">Find Your Next</text><text x="255" y="292" text-anchor="middle" class="label">Unforgettable Holiday</text>
   <text x="255" y="320" text-anchor="middle" class="small">Travel introduction</text>
   <rect x="100" y="338" width="310" height="31" rx="15" class="chip"/><text x="255" y="358" text-anchor="middle" class="small">Explore Destinations</text>
   <rect x="100" y="378" width="310" height="31" rx="15" class="chip"/><text x="255" y="398" text-anchor="middle" class="small">View My Wishlist</text>
   <text x="90" y="461" class="label">Popular destinations</text>
-  <rect x="90" y="475" width="330" height="170" rx="8" class="block"/><text x="110" y="510" class="small">Image + save heart</text><text x="110" y="548" class="small">Name · rating · budget</text><text x="110" y="590" class="small">Map action    Explore</text>
+  <rect x="90" y="475" width="330" height="170" rx="8" class="block"/><text x="110" y="510" class="small">Image + save heart</text><text x="110" y="548" class="small">Name · location · summary</text><text x="110" y="590" class="small">Map action    Explore</text>
   <rect x="90" y="660" width="330" height="170" rx="8" class="block"/><text x="110" y="695" class="small">Next featured card</text>
   <text x="90" y="872" class="small">User stories and footer follow ↓</text>
 
   <text x="525" y="132" class="heading">02 / Destinations</text>
   <rect x="515" y="150" width="390" height="750" rx="18" class="phone"/>
   <rect x="527" y="164" width="366" height="55" rx="8" class="block"/>
-  <text x="543" y="198" class="label">W  WanderLust</text><text x="853" y="198" class="label">☰</text>
+  <text x="543" y="198" class="label">W  Wakanda</text><text x="853" y="198" class="label">☰</text>
   <rect x="527" y="230" width="366" height="155" rx="8" class="block"/>
   <text x="710" y="260" text-anchor="middle" class="label">Find a destination</text>
   <rect x="548" y="276" width="324" height="38" rx="8" class="phone"/><text x="563" y="300" class="small">Search city, country or category</text>
   <rect x="548" y="326" width="260" height="38" rx="8" class="chip"/><text x="678" y="350" text-anchor="middle" class="small">Explore</text><rect x="816" y="326" width="56" height="38" rx="8" class="chip"/><text x="830" y="350" class="small">Reset</text>
   <rect x="527" y="396" width="366" height="58" rx="8" class="block"/><text x="541" y="420" class="small">All   Beaches   Mountains   Cities →</text><text x="770" y="443" class="small">Result count</text>
   <rect x="527" y="466" width="366" height="150" rx="8" class="block"/><text x="710" y="535" text-anchor="middle" class="label">Interactive map</text><text x="710" y="557" text-anchor="middle" class="small">Pins / clusters</text>
-  <rect x="527" y="628" width="366" height="172" rx="8" class="block"/><text x="547" y="660" class="small">Destination image / save</text><text x="547" y="696" class="small">Name · rating · budget</text><text x="547" y="736" class="small">Map action    Explore</text>
+  <rect x="527" y="628" width="366" height="172" rx="8" class="block"/><text x="547" y="660" class="small">Nearby places and external map links</text><text x="547" y="696" class="small">Destination cards follow below</text><text x="547" y="736" class="small">Map action    Explore</text>
   <text x="547" y="836" class="small">More cards follow ↓</text><text x="547" y="860" class="small">No matches: reset panel replaces cards</text>
 
   <text x="980" y="132" class="heading">03 / Wishlist</text>
   <rect x="970" y="150" width="390" height="750" rx="18" class="phone"/>
   <rect x="982" y="164" width="366" height="55" rx="8" class="block"/>
-  <text x="998" y="198" class="label">W  WanderLust</text><text x="1308" y="198" class="label">☰</text>
+  <text x="998" y="198" class="label">W  Wakanda</text><text x="1308" y="198" class="label">☰</text>
   <rect x="982" y="230" width="366" height="140" rx="8" class="block"/><text x="1165" y="280" text-anchor="middle" class="label">My Wishlist</text><text x="1165" y="312" text-anchor="middle" class="small">Saved in this browser</text>
   <text x="1000" y="407" class="label">Saved destinations</text><text x="1240" y="407" class="small">Count</text>
-  <rect x="1000" y="425" width="330" height="170" rx="8" class="block"/><text x="1020" y="460" class="small">Saved image / remove heart</text><text x="1020" y="498" class="small">Name · rating · budget</text><text x="1020" y="538" class="small">View details</text>
+  <rect x="1000" y="425" width="330" height="170" rx="8" class="block"/><text x="1020" y="460" class="small">Saved image / remove heart</text><text x="1020" y="498" class="small">Name · location</text><text x="1020" y="538" class="small">View details</text>
   <rect x="1000" y="610" width="330" height="170" rx="8" class="block"/><text x="1020" y="645" class="small">Next saved card</text>
   <text x="1000" y="820" class="small">Empty state: browse destinations</text>
 

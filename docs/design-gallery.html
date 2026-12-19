@@ -14,6 +14,7 @@
     main { width:min(1500px,90vw); margin:auto; padding:32px 0 64px; }
     h2 { margin:40px 0 16px; color:var(--teal); }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; }
+    .desktop-wireframes { grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); }
     .card { overflow:hidden; border:1px solid #dbe4e5; border-radius:16px; background:white; box-shadow:0 10px 30px rgba(15,76,92,.08); }
     .card img { display:block; width:100%; height:auto; background:#e8eeee; }
     .card .label { display:flex; justify-content:space-between; gap:12px; padding:14px 16px; font-weight:700; }
@@ -33,14 +34,14 @@
   </header>
   <main>
     <h2>Annotated page wireframes</h2>
-    <p>Low-fidelity layouts describe the page structure and behavior; they are not screenshots.</p>
+    <p>Low-fidelity layouts describe the page structure and behavior; they are not screenshots. Select Open SVG to view any wireframe at full size.</p>
     <div class="grid">
       <article class="card"><img src="wireframes/desktop-overview.svg" alt="Annotated desktop wireframes for Home, Destinations and Wishlist"><div class="label"><span>Desktop overview</span><a href="wireframes/desktop-overview.svg">Open SVG</a></div></article>
       <article class="card"><img src="wireframes/mobile-overview.svg" alt="Annotated mobile wireframes for Home, Destinations and Wishlist"><div class="label"><span>Mobile overview</span><a href="wireframes/mobile-overview.svg">Open SVG</a></div></article>
     </div>
 
     <h2>Desktop wireframes</h2>
-    <div class="grid">
+    <div class="grid desktop-wireframes">
       <article class="card"><img src="wireframes/desktop-home.svg" alt="Desktop Home wireframe"><div class="label"><span>Home</span><a href="wireframes/desktop-home.svg">Open SVG</a></div></article>
       <article class="card"><img src="wireframes/desktop-destinations.svg" alt="Desktop Destinations wireframe"><div class="label"><span>Destinations</span><a href="wireframes/desktop-destinations.svg">Open SVG</a></div></article>
       <article class="card"><img src="wireframes/desktop-wishlist.svg" alt="Desktop Wishlist wireframe"><div class="label"><span>Wishlist</span><a href="wireframes/desktop-wishlist.svg">Open SVG</a></div></article>

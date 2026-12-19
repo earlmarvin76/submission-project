@@ -1,16 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812">
-  <rect width="375" height="812" fill="#f7f8f8"/>
-  <rect width="375" height="64" fill="#dfe8e9"/>
-  <rect x="20" y="18" width="36" height="28" rx="7" fill="#94a9ad"/>
-  <rect x="64" y="20" width="130" height="18" rx="5" fill="#9aadb1"/>
-  <rect x="326" y="18" width="28" height="28" rx="6" fill="#b2c1c3"/>
-  <rect y="64" width="375" height="180" fill="#e8eeee"/>
-  <rect x="88" y="112" width="200" height="38" rx="8" fill="#9cadb0"/>
-  <rect x="54" y="166" width="267" height="20" rx="6" fill="#bac7c9"/>
-  <text x="20" y="290" font-family="Arial" font-size="12" fill="#53666a">SAVED DESTINATIONS</text>
-  <g fill="#e1e7e8" stroke="#aebdc0" stroke-width="2"><rect x="20" y="312" width="335" height="300" rx="16"/></g>
-  <rect x="36" y="328" width="303" height="130" rx="9" fill="#bcc9cb"/>
-  <rect x="36" y="480" width="190" height="22" rx="5" fill="#879a9e"/>
-  <rect x="36" y="516" width="280" height="10" rx="4" fill="#adbabd"/>
-  <rect x="36" y="540" width="230" height="10" rx="4" fill="#adbabd"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1180" viewBox="0 0 390 1180" role="img" aria-labelledby="title desc">
+  <title id="title">Mobile Wishlist wireframe</title>
+  <desc id="desc">Labeled mobile wishlist with alternative populated and empty states, saved count, card actions and footer.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #263a40; }
+    .title { font-size: 19px; font-weight: bold; } .label { font-size: 15px; font-weight: bold; } .small { font-size: 13px; }
+    .surface { fill: #fff; stroke: #8b9b9f; stroke-width: 1.5; }
+    .block { fill: #e7ecec; stroke: #a7b5b7; stroke-width: 1.5; }
+    .button { fill: #d3ddde; stroke: #8fa0a3; stroke-width: 1.5; }
+  </style>
+  <rect width="390" height="1180" fill="#f3f5f5"/>
+  <text x="15" y="28" class="title">WISHLIST / Mobile</text>
+  <rect x="10" y="42" width="370" height="1105" rx="12" class="surface"/>
+  <rect x="20" y="54" width="350" height="55" rx="5" class="block"/>
+  <text x="35" y="88" class="label">W  Wakanda</text><text x="302" y="88" class="label">Menu ☰</text>
+  <rect x="20" y="121" width="350" height="137" rx="6" class="block"/>
+  <text x="195" y="174" text-anchor="middle" class="title">My Wishlist</text><text x="195" y="203" text-anchor="middle" class="small">Saved in this browser</text>
+  <text x="30" y="294" class="title">Saved destinations</text><text x="295" y="294" class="small">Count</text>
+  <text x="30" y="330" class="label">A / Populated state</text>
+  <rect x="30" y="344" width="330" height="202" rx="8" class="surface"/>
+  <rect x="43" y="357" width="304" height="77" rx="5" class="block"/><text x="195" y="401" text-anchor="middle" class="small">Saved image / remove heart</text>
+  <text x="48" y="464" class="label">Destination name</text><text x="48" y="488" class="small">Country</text><text x="48" y="520" class="small">Check travel costs          View</text>
+  <rect x="30" y="560" width="330" height="202" rx="8" class="surface"/>
+  <rect x="43" y="573" width="304" height="77" rx="5" class="block"/><text x="195" y="617" text-anchor="middle" class="small">Next saved image / remove heart</text>
+  <text x="48" y="680" class="label">Destination name</text><text x="48" y="704" class="small">Country</text><text x="48" y="736" class="small">Check travel costs          View</text>
+  <text x="30" y="805" class="label">B / Empty state</text>
+  <rect x="30" y="820" width="330" height="190" rx="8" class="block"/>
+  <text x="195" y="858" text-anchor="middle" class="title">Your wishlist is empty</text>
+  <text x="195" y="888" text-anchor="middle" class="small">Browse and save places for later.</text>
+  <rect x="68" y="914" width="254" height="44" rx="22" class="button"/><text x="195" y="942" text-anchor="middle" class="label">Explore Destinations</text>
+  <text x="195" y="989" text-anchor="middle" class="small">Only one state is shown at a time.</text>
+  <rect x="20" y="1030" width="350" height="72" class="block"/><text x="195" y="1073" text-anchor="middle" class="label">Wakanda Travel Explorer · Footer</text>
 </svg>

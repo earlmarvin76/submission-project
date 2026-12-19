@@ -144,7 +144,7 @@ Original, scalable wireframes are available in [docs/wireframes](docs/wireframes
 - [Mobile Destinations](docs/wireframes/mobile-destinations.svg)
 - [Mobile Wishlist](docs/wireframes/mobile-wishlist.svg)
 
-The wireframes establish the shared navigation, page hierarchy, search and filter controls, destination-card areas, responsive map placement and saved-place collection.
+The labeled wireframes show shared navigation, page hierarchy, search and filter controls, no-key map links, responsive map placement and saved-place states. Open the SVG files for full-size views.
 
 ### Mockups
 
