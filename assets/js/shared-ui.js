@@ -6,7 +6,7 @@
 
     const isHomePage = document.body.dataset.page === "home";
     const apiHelpText = isHomePage
-        ? '<p class="small text-muted">WanderLust uses Leaflet and OpenStreetMap by default. Enter a Google Cloud API key to enable Google Maps and Places.</p>'
+        ? '<p class="small text-muted">Wakanda uses Leaflet and OpenStreetMap by default. Enter a Google Cloud API key to enable Google Maps and Places.</p>'
         : "";
     const wishlistIcon = isHomePage
         ? '<i class="bi bi-heart-fill text-warning me-2"></i>'
@@ -60,7 +60,7 @@
 
         <footer class="py-4 mt-5 text-center text-white footer-navy">
             <div class="container">
-                <p class="mb-1 brand-font fs-5">Wander<span class="accent-sunset-text">Lust</span> Travel Explorer</p>
+                <p class="mb-1 brand-font fs-5">Wakan<span class="accent-sunset-text">da</span> Travel Explorer</p>
                 ${footerDetails}
             </div>
         </footer>

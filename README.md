@@ -1,8 +1,8 @@
-# Wakander
+# Wakanda
 
 ## Project purpose and target audience
 
-Wakander is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
+Wakanda is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.
 
 The purpose is immediately visible in the page title, navigation and hero: users can find holiday ideas, open destination details and save them for later. The destination cards and matching/filtering tools are relevant to the audience because they reduce decision-making time and present budgets, weather, ratings and attractions in a consistent format.
 
@@ -125,6 +125,8 @@ The design uses a focused travel-agency visual identity rather than decorative e
 
 Original, scalable wireframes are available in [docs/wireframes](docs/wireframes/):
 
+- [Annotated desktop overview](docs/wireframes/desktop-overview.svg)
+- [Annotated mobile overview](docs/wireframes/mobile-overview.svg)
 - [Desktop Home](docs/wireframes/desktop-home.svg)
 - [Desktop Destinations](docs/wireframes/desktop-destinations.svg)
 - [Desktop Wishlist](docs/wireframes/desktop-wishlist.svg)
@@ -148,7 +150,9 @@ The mockups are verified browser captures of the implemented design. They are st
 - [Empty search state](docs/testing/screenshots/desktop-search-empty-success.png)
 - [Wishlist interaction state](docs/testing/screenshots/desktop-wishlist-success.png)
 
-Open the [Wakander design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe.
+Open the [Wakanda design gallery](docs/design-gallery.html) to browse the wireframes and these mockups, or view the live implementation in its embedded iframe. Existing screenshots and validation evidence were captured before the Wakanda rename and retain the previous branding.
+
+The gallery also annotates three captured interaction states: [empty search](docs/testing/screenshots/state-empty-search.png), [destination details](docs/testing/screenshots/state-destination-modal.png), and [saved wishlist drawer](docs/testing/screenshots/state-wishlist-drawer.png). The numbered callouts and their explanations appear in the gallery, while the linked PNGs remain unmodified browser captures.
 
 ## Duplication and navigation review
 
@@ -273,7 +277,7 @@ Remove the example row and replace it with real findings. Do not report a fix as
 
 ## 404 testing
 
-The custom [404.html](404.html) page is captured in desktop and mobile screenshots. The browser runner also captures a deliberately invalid local URL; that capture shows the local server's response and does not verify GitHub Pages' deployed 404 routing.
+On 19 December 2026, the deployed URL `https://earlmarvin76.github.io/submission-project/this-page-does-not-exist.html` returned HTTP 404 and displayed the custom [404.html](404.html) page. Captures: [desktop](docs/testing/screenshots/desktop-404-live.png) and [mobile](docs/testing/screenshots/mobile-404-live.png).
 
 ## Browser test screenshots
 
@@ -281,35 +285,20 @@ The browser runner writes its current desktop, mobile and interaction captures t
 
 ## W3C HTML validation
 
-Validate the deployed page with the [W3C Nu HTML Checker](https://validator.w3.org/nu/).
+The [W3C Nu HTML Checker](https://validator.w3.org/nu/) checked the deployed pages on 19 December 2026. Original JSON responses:
 
-- Tested URL: pending deployment URL
-- Result: pending
-- Evidence: pending
+| Page | Errors | Warnings | Evidence |
+| --- | ---: | ---: | --- |
+| Home | 0 | 0 | [HTML response](docs/validation/html-home.json) |
+| Destinations | 0 | 1 | [HTML response](docs/validation/html-destinations.json) |
+| Wishlist | 0 | 1 | [HTML response](docs/validation/html-wishlist.json) |
+| 404 | 0 | 0 | [HTML response](docs/validation/html-404.json) |
 
-Capture the validator result and save it as:
-
-```text
-docs/validation/html-validation.png
-```
-
-If validation returns errors, keep a screenshot of the failed result, fix the markup and rerun the validator. Add both the before-fix and after-fix evidence.
+Both warnings report an initially empty destination-modal heading, which is populated by JavaScript when a destination opens. These results validate the published HTML, not dynamically generated markup.
 
 ## W3C CSS validation
 
-Validate [assets/css/style.css](assets/css/style.css) with the [W3C CSS Validation Service](https://jigsaw.w3.org/css-validator/).
-
-- Tested URL: pending deployed stylesheet URL
-- Result: pending
-- Evidence: pending
-
-Capture the validator result and save it as:
-
-```text
-docs/validation/css-validation.png
-```
-
-Record CSS warnings separately from errors. A warning is not automatically a pass or a failure.
+The [W3C CSS Validation Service](https://jigsaw.w3.org/css-validator/) checked the deployed [stylesheet](https://earlmarvin76.github.io/submission-project/assets/css/style.css) on 19 December 2026: **0 errors and 7 warnings**. Four warnings concern CSS variables that cannot be statically checked; three concern WebKit vendor extensions. The complete [JSON response](docs/validation/css-style.json) records the source lines and messages.
 
 ## JavaScript testing with Jest
 
@@ -339,7 +328,7 @@ Review the following sizes:
 - 1920px wide desktop width
 - short landscape viewport
 
-The browser runner currently captures at 1440x900 desktop and 375x812 mobile. The other listed sizes remain additional manual review targets.
+The existing browser captures cover 1440x900 desktop and 375x812 mobile. New 768x1024 tablet captures show [Home](docs/testing/screenshots/tablet-index.png), [Destinations](docs/testing/screenshots/tablet-destinations.png), and [Wishlist](docs/testing/screenshots/tablet-wishlist.png). These screenshots document appearance, not a complete accessibility or cross-browser audit; the other listed sizes remain additional review targets.
 
 ## Deployment
 
@@ -439,7 +428,7 @@ submission-project/
 ## Repository
 
 - Repository: [earlmarvin76/submission-project](https://github.com/earlmarvin76/submission-project)
-- Live site: [Wakander on GitHub Pages](https://earlmarvin76.github.io/submission-project/)
+- Live site: [Wakanda on GitHub Pages](https://earlmarvin76.github.io/submission-project/)
 
 ## Credits
 
@@ -452,7 +441,7 @@ submission-project/
 - Google Fonts: https://fonts.google.com/
 - Unsplash destination imagery: https://unsplash.com/
 
-This README structure follows the evidence-based documentation approach used by the swimming-club project, adapted for Wakander.
+This README structure follows the evidence-based documentation approach used by the swimming-club project, adapted for Wakanda.
 
 ## AI-assisted development and testing reflection
 
@@ -496,7 +485,6 @@ The main lesson was to use AI to accelerate analysis and draft work while retain
 
 ### What I would improve
 
-- add more annotated interaction-state mockups
-- add final W3C HTML and CSS evidence
-- add 404 and responsive screenshots
+- resolve the two HTML empty-heading warnings
+- extend responsive and accessibility testing to additional browsers and viewport sizes
 - improve API-key security for production

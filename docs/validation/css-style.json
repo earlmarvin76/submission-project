@@ -1,0 +1,72 @@
+{
+  "cssvalidation" : {
+     "uri"       : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+     "checkedby" : "http://www.w3.org/2005/07/css-validator",
+     "csslevel"  : "css3",
+     "date"      : "2026-12-19T04:42:06Z",
+     "timestamp" : "1797655326251",
+     "validity"  : true,
+     "result"    : {
+		"errorcount"   : 0,
+		"warningcount" : 7
+                   }
+       ,
+     "warnings"   : [
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 249,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 258,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 338,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 397,
+         "message" :  "Due to their dynamic nature, CSS variables are currently not statically checked",
+         "type"    :  "css-variable",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 594,
+         "message" :  "\u201C-webkit-box\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 595,
+         "message" :  "\u201C-webkit-line-clamp\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+     ,
+      {
+         "source"  : "https://earlmarvin76.github.io/submission-project/assets/css/style.css",
+         "line"    : 596,
+         "message" :  "\u201C-webkit-box-orient\u201D is a vendor extension",
+         "type"    :  "vendor-extension",
+         "level"   : 0
+      }
+                     ]
+    }
+}

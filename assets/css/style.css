@@ -42,6 +42,10 @@
             color: var(--accent-sunset);
         }
 
+        .navbar-brand .brand-name {
+            color: #FFFFFF;
+        }
+
         .brand-logo {
             display: inline-flex;
             align-items: center;

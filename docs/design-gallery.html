@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WanderLust Design Gallery</title>
+  <title>Wakanda Design Gallery</title>
   <link rel="icon" href="../assets/images/wanderlust-mark.svg" type="image/svg+xml">
   <style>
     :root { --teal:#0F4C5C; --navy:#1B4965; --coral:#E36414; --sand:#FAF3DD; --offwhite:#F8F9FA; }
@@ -18,16 +18,27 @@
     .card img { display:block; width:100%; height:auto; background:#e8eeee; }
     .card .label { display:flex; justify-content:space-between; gap:12px; padding:14px 16px; font-weight:700; }
     .card a { color:var(--coral); }
+    .annotated-image { position:relative; }
+    .callout { position:absolute; width:24px; height:24px; display:grid; place-items:center; border:2px solid white; border-radius:50%; background:var(--teal); color:white; font-size:12px; font-weight:bold; box-shadow:0 2px 6px #0008; }
+    .card ol { margin:0; padding:0 24px 20px 38px; line-height:1.55; }
     .preview { height:720px; border:1px solid #dbe4e5; border-radius:16px; overflow:hidden; background:white; }
     .preview iframe { width:100%; height:100%; border:0; }
   </style>
 </head>
 <body>
   <header>
-    <h1>WanderLust Design Gallery</h1>
+    <h1>Wakanda Design Gallery</h1>
     <p>Wireframes, verified mockups and live implementation previews</p>
+    <p>Existing screenshots show the site before its Wakanda rename.</p>
   </header>
   <main>
+    <h2>Annotated page wireframes</h2>
+    <p>Low-fidelity layouts describe the page structure and behavior; they are not screenshots.</p>
+    <div class="grid">
+      <article class="card"><img src="wireframes/desktop-overview.svg" alt="Annotated desktop wireframes for Home, Destinations and Wishlist"><div class="label"><span>Desktop overview</span><a href="wireframes/desktop-overview.svg">Open SVG</a></div></article>
+      <article class="card"><img src="wireframes/mobile-overview.svg" alt="Annotated mobile wireframes for Home, Destinations and Wishlist"><div class="label"><span>Mobile overview</span><a href="wireframes/mobile-overview.svg">Open SVG</a></div></article>
+    </div>
+
     <h2>Desktop wireframes</h2>
     <div class="grid">
       <article class="card"><img src="wireframes/desktop-home.svg" alt="Desktop Home wireframe"><div class="label"><span>Home</span><a href="wireframes/desktop-home.svg">Open SVG</a></div></article>
@@ -63,9 +74,44 @@
       <article class="card"><img src="testing/screenshots/desktop-wishlist-success.png" alt="Wishlist success state mockup"><div class="label"><span>Wishlist state</span><a href="testing/screenshots/desktop-wishlist-success.png">Open PNG</a></div></article>
     </div>
 
+    <h2>Annotated interaction states</h2>
+    <p>Captures from the published site; numbered callouts explain the visible interface.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="annotated-image">
+          <img src="testing/screenshots/state-empty-search.png" alt="No matching destinations after a search">
+          <span class="callout" aria-hidden="true" style="left:19%;top:20%">1</span>
+          <span class="callout" aria-hidden="true" style="left:23%;top:27%">2</span>
+          <span class="callout" aria-hidden="true" style="left:83%;top:10%">3</span>
+        </div>
+        <div class="label"><span>Empty search</span><a href="testing/screenshots/state-empty-search.png">Open PNG</a></div>
+        <ol><li>The empty-state message explains that no destinations matched.</li><li>Show All Destinations clears the search and category filters.</li><li>The result count confirms that no cards match.</li></ol>
+      </article>
+      <article class="card">
+        <div class="annotated-image">
+          <img src="testing/screenshots/state-destination-modal.png" alt="Destination details modal with information and actions">
+          <span class="callout" aria-hidden="true" style="left:25%;top:31%">1</span>
+          <span class="callout" aria-hidden="true" style="left:43%;top:53%">2</span>
+          <span class="callout" aria-hidden="true" style="left:72%;top:85%">3</span>
+        </div>
+        <div class="label"><span>Destination details</span><a href="testing/screenshots/state-destination-modal.png">Open PNG</a></div>
+        <ol><li>The destination name, location and category identify the selected card.</li><li>Visit timing, weather and budget support comparison.</li><li>View on Map and Save to Wishlist offer next actions.</li></ol>
+      </article>
+      <article class="card">
+        <div class="annotated-image">
+          <img src="testing/screenshots/state-wishlist-drawer.png" alt="Wishlist drawer showing a saved destination">
+          <span class="callout" aria-hidden="true" style="left:74%;top:2%">1</span>
+          <span class="callout" aria-hidden="true" style="left:83%;top:10%">2</span>
+          <span class="callout" aria-hidden="true" style="left:96%;top:10%">3</span>
+        </div>
+        <div class="label"><span>Saved wishlist</span><a href="testing/screenshots/state-wishlist-drawer.png">Open PNG</a></div>
+        <ol><li>The drawer opens without leaving the destination list.</li><li>A saved entry includes its location, budget and View action.</li><li>The remove control removes that destination from the wishlist.</li></ol>
+      </article>
+    </div>
+
     <h2>Live implementation iframe</h2>
     <div class="preview">
-      <iframe src="https://earlmarvin76.github.io/submission-project/index.html" title="Live WanderLust Home page" loading="lazy"></iframe>
+      <iframe src="https://earlmarvin76.github.io/submission-project/index.html" title="Live Wakanda Home page" loading="lazy"></iframe>
     </div>
   </main>
 </body>

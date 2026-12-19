@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1480" viewBox="0 0 1440 1480" role="img" aria-labelledby="title description">
+  <title id="title">Desktop wireframes: Home, Destinations and Wishlist</title>
+  <desc id="description">Three labelled low-fidelity desktop page layouts with notes describing navigation, destination search, map, cards, and saved destinations.</desc>
+  <style>
+    text { font-family: Arial, sans-serif; fill: #263a40; }
+    .title { font-size: 30px; font-weight: bold; }
+    .heading { font-size: 22px; font-weight: bold; }
+    .label { font-size: 16px; font-weight: bold; }
+    .small { font-size: 13px; }
+    .note { font-size: 16px; }
+    .surface { fill: #fff; stroke: #8b9b9f; stroke-width: 2; }
+    .block { fill: #e7ecec; stroke: #a7b5b7; stroke-width: 1.5; }
+    .line { stroke: #9aa9ab; stroke-width: 2; }
+    .chip { fill: #d3ddde; stroke: #8fa0a3; }
+    .callout { fill: #334d52; }
+    .number { fill: white; font-size: 15px; font-weight: bold; text-anchor: middle; }
+  </style>
+  <rect width="1440" height="1480" fill="#f3f5f5"/>
+  <text x="50" y="52" class="title">Desktop wireframes</text>
+  <text x="50" y="80" class="note">Low-fidelity structure based on the implemented desktop pages; not a screenshot.</text>
+
+  <text x="50" y="129" class="heading">01 / Home</text>
+  <rect x="50" y="146" width="970" height="370" rx="8" class="surface"/>
+  <rect x="50" y="146" width="970" height="46" class="block"/>
+  <text x="70" y="175" class="label">W  WanderLust</text><text x="470" y="175" class="small">Home    Destinations    Wishlist</text><text x="850" y="175" class="small">Map settings   Saved</text>
+  <rect x="65" y="206" width="940" height="115" class="block"/>
+  <text x="535" y="237" text-anchor="middle" class="label">Find Your Next Unforgettable Holiday</text>
+  <text x="535" y="261" text-anchor="middle" class="small">Introductory travel description</text>
+  <rect x="370" y="277" width="150" height="30" rx="15" class="chip"/><text x="445" y="297" text-anchor="middle" class="small">Explore Destinations</text>
+  <rect x="535" y="277" width="150" height="30" rx="15" class="chip"/><text x="610" y="297" text-anchor="middle" class="small">View My Wishlist</text>
+  <text x="70" y="352" class="label">Popular destinations</text><text x="920" y="352" class="small">View all →</text>
+  <g class="block"><rect x="70" y="366" width="292" height="125" rx="8"/><rect x="385" y="366" width="292" height="125" rx="8"/><rect x="700" y="366" width="292" height="125" rx="8"/></g>
+  <text x="92" y="400" class="small">Image + save heart</text><text x="92" y="428" class="small">Name · rating · budget</text><text x="92" y="458" class="small">Map action    Explore</text>
+  <text x="407" y="400" class="small">Featured destination card</text><text x="722" y="400" class="small">Featured destination card</text>
+  <circle cx="1052" cy="210" r="15" class="callout"/><text x="1052" y="215" class="number">1</text>
+  <text x="1080" y="207" class="note">Shared navigation and</text><text x="1080" y="229" class="note">wishlist count.</text>
+  <circle cx="1052" cy="292" r="15" class="callout"/><text x="1052" y="297" class="number">2</text>
+  <text x="1080" y="289" class="note">Primary actions link to</text><text x="1080" y="311" class="note">the two task pages.</text>
+  <circle cx="1052" cy="405" r="15" class="callout"/><text x="1052" y="410" class="number">3</text>
+  <text x="1080" y="402" class="note">Featured cards open details</text><text x="1080" y="424" class="note">or save a destination.</text>
+
+  <text x="50" y="566" class="heading">02 / Destinations</text>
+  <rect x="50" y="582" width="970" height="410" rx="8" class="surface"/>
+  <rect x="50" y="582" width="970" height="42" class="block"/>
+  <text x="70" y="608" class="label">W  WanderLust</text><text x="470" y="608" class="small">Home    Destinations    Wishlist</text><text x="850" y="608" class="small">Map settings   Saved</text>
+  <rect x="65" y="636" width="940" height="90" class="block"/>
+  <text x="535" y="659" text-anchor="middle" class="label">Find a destination</text>
+  <rect x="245" y="670" width="470" height="38" rx="6" class="surface"/><text x="260" y="694" class="small">Search a city, country or category…</text>
+  <rect x="725" y="670" width="105" height="38" rx="8" class="chip"/><text x="755" y="694" class="small">Explore</text><text x="853" y="694" class="small">Reset</text>
+  <rect x="65" y="737" width="940" height="40" class="block"/>
+  <text x="80" y="762" class="small">All Escapes     Beaches     Mountains     Cities     Cultural     Adventure</text><text x="862" y="762" class="small">Result count</text>
+  <g class="block"><rect x="65" y="792" width="270" height="170" rx="8"/><rect x="350" y="792" width="270" height="170" rx="8"/><rect x="635" y="792" width="370" height="170" rx="8"/></g>
+  <text x="88" y="825" class="small">Destination image / save</text><text x="88" y="855" class="small">Name · rating · budget</text><text x="88" y="885" class="small">Map action · Explore</text>
+  <text x="373" y="825" class="small">Destination card</text><text x="820" y="869" text-anchor="middle" class="label">Interactive map</text><text x="820" y="894" text-anchor="middle" class="small">Compact pins and clusters</text>
+  <circle cx="1052" cy="676" r="15" class="callout"/><text x="1052" y="681" class="number">4</text>
+  <text x="1080" y="673" class="note">Search and category filters</text><text x="1080" y="695" class="note">combine; reset clears both.</text>
+  <circle cx="1052" cy="824" r="15" class="callout"/><text x="1052" y="829" class="number">5</text>
+  <text x="1080" y="821" class="note">Matching cards and map</text><text x="1080" y="843" class="note">markers update together.</text>
+  <circle cx="1052" cy="916" r="15" class="callout"/><text x="1052" y="921" class="number">6</text>
+  <text x="1080" y="913" class="note">No matches: replace cards</text><text x="1080" y="935" class="note">with a reset action.</text>
+
+  <text x="50" y="1042" class="heading">03 / Wishlist</text>
+  <rect x="50" y="1058" width="970" height="338" rx="8" class="surface"/>
+  <rect x="50" y="1058" width="970" height="42" class="block"/>
+  <text x="70" y="1084" class="label">W  WanderLust</text><text x="470" y="1084" class="small">Home    Destinations    Wishlist</text><text x="900" y="1084" class="small">Saved count</text>
+  <rect x="65" y="1112" width="940" height="90" class="block"/>
+  <text x="535" y="1150" text-anchor="middle" class="label">My Wishlist</text><text x="535" y="1176" text-anchor="middle" class="small">Saved in this browser</text>
+  <text x="70" y="1235" class="label">Saved destinations</text><text x="885" y="1235" class="small">Saved count</text>
+  <g class="block"><rect x="70" y="1250" width="290" height="120" rx="8"/><rect x="380" y="1250" width="290" height="120" rx="8"/><rect x="690" y="1250" width="290" height="120" rx="8"/></g>
+  <text x="90" y="1282" class="small">Saved card / remove heart</text><text x="90" y="1312" class="small">Name · rating · budget</text><text x="90" y="1342" class="small">View details</text>
+  <text x="400" y="1282" class="small">Saved destination</text><text x="710" y="1282" class="small">Saved destination</text>
+  <circle cx="1052" cy="1163" r="15" class="callout"/><text x="1052" y="1168" class="number">7</text>
+  <text x="1080" y="1160" class="note">Cards reflect browser-local</text><text x="1080" y="1182" class="note">wishlist storage.</text>
+  <circle cx="1052" cy="1295" r="15" class="callout"/><text x="1052" y="1300" class="number">8</text>
+  <text x="1080" y="1292" class="note">Empty wishlist replaces cards</text><text x="1080" y="1314" class="note">with an Explore action.</text>
+</svg>
