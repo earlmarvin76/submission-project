@@ -914,7 +914,7 @@
                 dismissSearchSuggestions();
                 currentSearchQuery = $("#destinationSearchInput").val().trim();
                 renderDestinations();
-                const results = document.getElementById("destinationResults");
+                const results = document.getElementById("destinationList");
                 const navigation = document.querySelector(".navbar-travel");
                 const categories = document.querySelector(".category-bar");
                 if (results && navigation && categories) {

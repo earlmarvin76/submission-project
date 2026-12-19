@@ -69,7 +69,15 @@ async function verifySearchControls(page) {
     await page.locator('#destinationSearchForm button[type="submit"]').click();
     assert.equal(await results.innerText(), "Showing 1 destination");
     assert.match(await page.locator("#destinationsGrid").innerText(), /Kyoto/);
-    await page.waitForFunction(() => window.scrollY > 100, null, { timeout: 5000 });
+    await page.waitForFunction(() => {
+        const card = document.querySelector("#destinationsGrid .destination-card");
+        const nav = document.querySelector(".navbar-travel");
+        const categories = document.querySelector(".category-bar");
+        if (!card || !nav || !categories) return false;
+        const rect = card.getBoundingClientRect();
+        return rect.top >= nav.offsetHeight + categories.offsetHeight &&
+            rect.top < window.innerHeight;
+    }, null, { timeout: 5000 });
 
     await page.locator("#resetSearchBtn").click();
     assert.equal(await search.inputValue(), "");
@@ -83,6 +91,15 @@ async function verifySearchControls(page) {
     await page.locator('#destinationSearchForm button[type="submit"]').click();
     assert.equal(await results.innerText(), "Showing 0 destinations");
     assert.equal(await page.locator("#emptyResultsBox").isVisible(), true);
+    await page.waitForFunction(() => {
+        const empty = document.getElementById("emptyResultsBox");
+        const nav = document.querySelector(".navbar-travel");
+        const categories = document.querySelector(".category-bar");
+        if (!empty || !nav || !categories) return false;
+        const rect = empty.getBoundingClientRect();
+        return rect.top >= nav.offsetHeight + categories.offsetHeight &&
+            rect.top < window.innerHeight;
+    }, null, { timeout: 5000 });
     await page.locator("#emptyResetBtn").click();
     assert.equal(await search.inputValue(), "");
     assert.equal(await results.innerText(), "Showing 8 destinations");
