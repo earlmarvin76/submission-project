@@ -526,14 +526,14 @@
             // 5. RENDER DESTINATION CARDS & SYNC MAP PINS
             // ==================================================================
             function getFilteredDestinations() {
-                return activeDestinations.filter(dest => {
-                    const matchesCategory = (currentCategory === "All") || (dest.category === currentCategory);
-                    const matchesQuery = !currentSearchQuery ||
-                        dest.name.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
-                        dest.country.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
-                        dest.category.toLowerCase().includes(currentSearchQuery.toLowerCase());
-                    return matchesCategory && matchesQuery;
-                });
+                if (window.WanderLustUtils) {
+                    return window.WanderLustUtils.filterDestinations(
+                        activeDestinations,
+                        currentCategory,
+                        currentSearchQuery
+                    );
+                }
+                return activeDestinations;
             }
 
             function renderDestinations() {

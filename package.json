@@ -1,0 +1,35 @@
+{
+  "name": "submission-project",
+  "version": "1.0.0",
+  "description": "WanderLust is a three-page responsive holiday destination explorer that helps users discover destinations, compare travel information and build a personal wishlist. The project targets leisure travellers who want a clear overview of destinations before planning a trip.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "lint": "eslint assets/js/script.js docs/testing/run-browser-tests.js",
+    "test:browser": "node docs/testing/run-browser-tests.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/earlmarvin76/submission-project.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/earlmarvin76/submission-project/issues"
+  },
+  "homepage": "https://github.com/earlmarvin76/submission-project#readme",
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-plugin-html": "^8.1.1",
+    "eslint-plugin-jest": "^28.8.3",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "playwright": "^1.49.1"
+  }
+}
